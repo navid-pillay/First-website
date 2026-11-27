@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import Blobs, { type Dot } from "@/components/heroes/Blobs";
 import DotCluster from "@/components/heroes/DotCluster";
 import { at, Sparkle } from "@/components/heroes/FcHeroArt";
-import HalftonePhoto from "@/components/heroes/HalftonePhoto";
 
 // The draft's interactive pitch (a demo): a football pitch drawn as ink lines
 // on the poster paper, seen in perspective, split into areas where the
-// programs happen. Each area has a pulsing green jelly marker; hovering an
-// area tints it green, and choosing one glides the view in towards it and
+// programs happen. Each area has a numbered marker on a post with a green
+// ring rippling from its foot; hovering an area tints it green, and choosing one glides the view in towards it and
 // opens a short description with a link. Works with the keyboard (markers
 // are buttons, Esc closes) and has a plain list underneath.
 
@@ -47,11 +45,10 @@ type Zone = {
   href: string;
   cta: string;
   area: [number, number, number, number]; // u0, v0, u1, v1
-  photo?: "kids";
 };
 
 const ZONES: Zone[] = [
-  { id: "schools", index: "01", title: "Soccer Schools", caption: "Power Soccer Inc. · Year-round", area: [0.04, 0.5, 0.33, 0.97], photo: "kids", href: "/draft/power-soccer/", cta: "Power Soccer Inc.",
+  { id: "schools", index: "01", title: "Soccer Schools", caption: "Power Soccer Inc. · Year-round", area: [0.04, 0.5, 0.33, 0.97], href: "/draft/power-soccer/", cta: "Power Soccer Inc.",
     body: "Our youngest players learn the game with a ball at their feet in every drill. Small groups, lots of game play, and the confidence to try things." },
   { id: "camps", index: "02", title: "Summer Camps", caption: "Power Soccer Inc. · Summer", area: [0.04, 0.04, 0.33, 0.46], href: "/draft/power-soccer/", cta: "Power Soccer Inc.",
     body: "Days full of soccer through the summer, across Toronto and the GTA: skills, games and new friends on every team." },
@@ -69,7 +66,6 @@ const zoneCentre = (z: Zone) => project((z.area[0] + z.area[2]) / 2, (z.area[1] 
 const zonePoly = (z: Zone) => path([[z.area[0], z.area[1]], [z.area[2], z.area[1]], [z.area[2], z.area[3]], [z.area[0], z.area[3]]], true);
 const pct = (x: number, total: number) => `${((x / total) * 100).toFixed(3)}%`;
 
-const MARKER: Dot[] = [[150, 150, 80], [238, 108, 44], [80, 222, 38], [236, 230, 28], [60, 70, 14]];
 const mono = "font-mono text-[0.68rem] font-semibold uppercase leading-[1.5] tracking-[0.14em]";
 
 export default function PitchExplorer() {
@@ -125,7 +121,7 @@ export default function PitchExplorer() {
           <h1 style={at(1.3)} className="intro-in m-0 text-[clamp(2rem,4.2vw,3.8rem)] uppercase leading-[0.98] tracking-[-0.01em]">
             <span className="block origin-left -skew-x-[10deg]">Explore the pitch.</span>
           </h1>
-          <p style={at(1.45)} className={`intro-in m-0 mt-3 ${mono} text-ink/60`}>Tap a green marker to see what happens there</p>
+          <p style={at(1.45)} className={`intro-in m-0 mt-3 ${mono} text-ink/60`}>Tap a numbered marker to see what happens there</p>
         </div>
       </div>
 
@@ -155,43 +151,50 @@ export default function PitchExplorer() {
             <DotCluster style={{ left: "71%", top: "66%", width: "11%", height: "12%", ...at(1.75) }} className="intro-in absolute" />
             <DotCluster style={{ left: "16%", top: "18%", width: "8%", height: "8%", ...at(1.8) }} className="intro-in absolute" />
 
-            {/* The children, standing in the Soccer Schools area */}
-            {ZONES.filter((z) => z.photo).map((z) => {
-              const [x, y] = project((z.area[0] + z.area[2]) / 2, z.area[3] - 0.08);
-              const w = 560 * depth(z.area[3] - 0.08);
-              return (
-                <div key={z.id} className="pointer-events-none absolute" style={{ left: pct(x - w / 2, VW), top: pct(y - w * (905 / 1600), VH), width: pct(w, VW) }}>
-                  <HalftonePhoto src="/draft/kids-tone.webp" width={1600} height={905} spacing={3} introAt={1500} interactive={false} className="w-full mix-blend-multiply" />
-                </div>
-              );
-            })}
-
             <Sparkle style={at(2)} className="intro-pop absolute top-[2%] left-[58%] w-[1.6%] min-w-3 text-ink" />
 
-            {/* Markers */}
+            {/* Markers: a numbered tactics-board token on a thin post standing on
+                the grass, with a green ring rippling out from its foot. Sized by
+                depth, so the far ones are smaller. */}
             {ZONES.map((z, i) => {
               const [x, y] = zoneCentre(z);
               const s = depth((z.area[1] + z.area[3]) / 2);
+              const on = active === z.id || hover === z.id;
               return (
-                <button
-                  key={z.id}
-                  type="button"
-                  aria-label={`${z.title}: ${z.caption}`}
-                  aria-expanded={active === z.id}
-                  onClick={() => setActive(active === z.id ? null : z.id)}
-                  onPointerEnter={() => setHover(z.id)}
-                  onPointerLeave={() => setHover(null)}
-                  onFocus={() => setHover(z.id)}
-                  onBlur={() => setHover(null)}
-                  style={{ left: pct(x, VW), top: pct(y, VH), width: `${(4.4 * (0.6 + 0.4 * s)).toFixed(2)}%`, ...at(2 + i * 0.1) }}
-                  className="intro-pop group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-0 bg-transparent p-0 outline-none"
-                >
-                  <span aria-hidden="true" className="pitch-pulse absolute inset-[18%] rounded-full border-2 border-green" />
-                  <Blobs viewBox="0 0 300 300" dots={MARKER} trails={["150,150 238,108", "150,150 80,222"]} width={40} className="relative block w-full mix-blend-multiply transition-transform duration-300 group-hover:scale-125 group-focus-visible:scale-125" />
-                  <span aria-hidden="true" className={`${mono} absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap rounded-sm bg-paper/85 px-1.5 text-ink max-sm:hidden`}>
-                    {z.index} · {z.title}
-                  </span>
-                </button>
+                <span key={z.id} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: pct(x, VW), top: pct(y, VH), fontSize: `clamp(8px, ${(1.3 * (0.62 + 0.38 * s)).toFixed(3)}vw, 18px)` }}>
+                  <button
+                    type="button"
+                    aria-label={`${z.title}: ${z.caption}`}
+                    aria-expanded={active === z.id}
+                    onClick={() => setActive(active === z.id ? null : z.id)}
+                    onPointerEnter={() => setHover(z.id)}
+                    onPointerLeave={() => setHover(null)}
+                    onFocus={() => setHover(z.id)}
+                    onBlur={() => setHover(null)}
+                    style={at(2 + i * 0.1)}
+                    className="intro-pop group relative flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 text-[1em] outline-none"
+                  >
+                    {/* Token */}
+                    <span
+                      className={`relative z-10 grid size-[2.7em] place-items-center rounded-full border-[0.16em] font-mono text-[0.95em] font-bold tracking-[0.04em] transition-[translate,background-color,color,border-color] duration-300 ${
+                        on ? "-translate-y-[0.5em] border-ink bg-green text-ink" : "border-green bg-ink text-white"
+                      } group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-ink`}
+                    >
+                      {z.index}
+                    </span>
+                    {/* Post */}
+                    <span aria-hidden="true" className={`block w-[0.14em] bg-ink transition-[height] duration-300 ${on ? "h-[3em]" : "h-[2.5em]"}`} />
+                    {/* Foot: a flat ellipse on the grass, and the ripple */}
+                    <span aria-hidden="true" className="relative block h-[0.9em] w-[2.8em] -translate-y-1/2">
+                      <span className="absolute inset-0 rounded-[50%] bg-ink/25" />
+                      <span className="pitch-pulse absolute inset-0 rounded-[50%] border-[0.14em] border-green" />
+                    </span>
+                    {/* Label beside the token */}
+                    <span aria-hidden="true" className={`${mono} absolute top-[0.95em] left-full ml-[0.5em] whitespace-nowrap bg-paper/85 px-[0.4em] text-[0.8em] text-ink transition-opacity duration-300 max-sm:hidden ${on ? "opacity-100" : "opacity-80"}`}>
+                      {z.title}
+                    </span>
+                  </button>
+                </span>
               );
             })}
           </div>

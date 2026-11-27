@@ -418,8 +418,8 @@ html:not(.js) .reveal {
 
 /* The pitch demo's markers: a green ring pulsing outward */
 @keyframes pitch-pulse {
-  from { transform: scale(0.7); opacity: 0.9; }
-  to { transform: scale(2.1); opacity: 0; }
+  from { transform: scale(0.6); opacity: 0.95; }
+  to { transform: scale(2.4); opacity: 0; }
 }
 .pitch-pulse { animation: pitch-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .pitch-pulse { animation: none; opacity: 0; } }
