@@ -4,11 +4,12 @@ import psLogo from "@/assets/power-soccer-logo.png";
 import FcCrest from "@/components/FcCrest";
 
 // The draft's navigation bar: sticky, no border, just the two badges on the
-// left and three links on the right. The badges lead to the draft's home; the
-// three links have no pages yet, so they stay put (they don't lead back to the
+// left and links on the right. The badges lead to the draft's home and "The
+// Pitch" to the interactive pitch demo; the other three have no pages yet, so they stay put (they don't lead back to the
 // old site). It comes in with the hero's ruled lines, and a
 // soft fade hangs below it.
 const NAV = [
+  { href: "/draft/pitch/", label: "The Pitch" },
   { href: "#about", label: "About" },
   { href: "#locations", label: "Locations" },
   { href: "#contact", label: "Contact" },
@@ -26,12 +27,12 @@ export default function DraftNav() {
           <ul className="m-0 flex list-none items-center gap-x-7 p-0 max-sm:gap-x-5">
             {NAV.map((item) => (
               <li key={item.label}>
-                <a
+                <Link
                   href={item.href}
                   className="relative inline-flex min-h-11 items-center font-mono text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink no-underline after:absolute after:inset-x-0 after:bottom-2 after:h-1 after:origin-left after:scale-x-0 after:bg-green after:transition-transform after:duration-200 after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
