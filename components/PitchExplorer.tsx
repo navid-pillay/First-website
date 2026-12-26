@@ -8,8 +8,8 @@ import { at, Sparkle } from "@/components/heroes/FcHeroArt";
 // The draft's interactive pitch (a demo): a football pitch drawn as ink lines
 // on the poster paper, seen in perspective, split into areas where the
 // programs happen. Each area has a numbered marker on a post with a green
-// ring rippling from its foot; hovering an area tints it green, and choosing one glides the view in towards it and
-// opens a short description with a link. Works with the keyboard (markers
+// ring rippling from its foot; hovering an area tints it green, and choosing one
+// glides the view in towards it and opens a short description with a link. Works with the keyboard (markers
 // are buttons, Esc closes) and has a plain list underneath.
 
 // The drawing's size; everything is placed in these units.
@@ -80,12 +80,12 @@ export default function PitchExplorer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
 
-  // Glide in: centre the chosen area (a little left of middle, to leave room for the card) and zoom.
+  // Glide in: centre the chosen area (left of middle on wide screens, to leave room for the card) and zoom.
   let view = "translate(0px, 0px) scale(1)";
   if (zone) {
     const [cx, cy] = zoneCentre(zone);
     const s = 1.55;
-    view = `translate(${pct(VW * 0.38 - cx * s, VW)}, ${pct(VH * 0.5 - cy * s, VH)}) scale(${s})`;
+    view = `translate(calc(var(--focus-x) - ${pct(cx * s, VW)}), ${pct(VH * 0.5 - cy * s, VH)}) scale(${s})`;
   }
 
   const ink = "#0d0f0e", green = "#42e202";
@@ -107,7 +107,7 @@ export default function PitchExplorer() {
 
   return (
     <section className="hero-intro relative overflow-hidden bg-paper">
-      <div className="relative mx-auto w-full max-w-[1440px] px-[6%] pt-6 max-sm:px-4">
+      <div className="relative mx-auto w-full max-w-[1920px] px-[6%] pt-6 max-sm:px-4">
         {/* Ruled caption band, as on the other pages */}
         <span aria-hidden="true" style={at(0.15)} className="intro-x block h-px w-full bg-ink" />
         <div style={at(1.2)} className={`intro-in grid grid-cols-4 gap-6 pt-2.5 text-ink ${mono} max-[860px]:grid-cols-2`}>
@@ -118,7 +118,7 @@ export default function PitchExplorer() {
         </div>
         <div className="relative mt-5 pl-[3.2rem] max-sm:pl-0">
           <span aria-hidden="true" style={at(1.3)} className={`intro-in absolute top-[0.6em] left-0 ${mono} text-ink/60 max-sm:hidden`}>01</span>
-          <h1 style={at(1.3)} className="intro-in m-0 text-[clamp(2rem,4.2vw,3.8rem)] uppercase leading-[0.98] tracking-[-0.01em]">
+          <h1 style={at(1.3)} className="intro-in m-0 text-[clamp(2rem,4.2vw,5rem)] uppercase leading-[0.98] tracking-[-0.01em]">
             <span className="block origin-left -skew-x-[10deg]">Explore the pitch.</span>
           </h1>
           <p style={at(1.45)} className={`intro-in m-0 mt-3 ${mono} text-ink/60`}>Tap a numbered marker to see what happens there</p>
@@ -126,10 +126,10 @@ export default function PitchExplorer() {
       </div>
 
       {/* The pitch */}
-      <div className="relative mx-auto mt-2 w-full max-w-[1440px] overflow-hidden">
-        <div className="relative w-full" style={{ aspectRatio: `${VW} / ${VH}` }}>
+      <div className="relative mx-auto mt-2 w-full max-w-[1920px] overflow-hidden max-sm:pt-4">
+        <div className="relative aspect-[1440/600] w-full [--focus-x:38%] [--marker-min:8px] max-sm:[--marker-min:11px] max-[860px]:[--focus-x:50%] max-sm:mt-6 max-sm:aspect-[1440/880]">
           <div className="absolute inset-0 origin-top-left transition-transform duration-900 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none" style={{ transform: view }}>
-            <svg viewBox={`0 0 ${VW} ${VH}`} className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+            <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
               <g style={at(0.4)} className="intro-in">
                 {stripes.map((d, i) => <path key={i} d={d} fill={ink} opacity="0.022" />)}
               </g>
@@ -146,8 +146,8 @@ export default function PitchExplorer() {
             </svg>
 
             {/* Halftone texture patches on the grass (placeholders for team photos) */}
-            <DotCluster style={{ left: "40%", top: "24%", width: "9%", height: "13%", ...at(1.6) }} className="intro-in absolute" />
-            <DotCluster style={{ left: "70%", top: "14%", width: "8%", height: "9%", ...at(1.7) }} className="intro-in absolute" />
+            <DotCluster style={{ left: "37%", top: "64%", width: "9%", height: "13%", ...at(1.6) }} className="intro-in absolute" />
+            <DotCluster style={{ left: "81%", top: "3%", width: "8%", height: "9%", ...at(1.7) }} className="intro-in absolute" />
             <DotCluster style={{ left: "71%", top: "66%", width: "11%", height: "12%", ...at(1.75) }} className="intro-in absolute" />
             <DotCluster style={{ left: "16%", top: "18%", width: "8%", height: "8%", ...at(1.8) }} className="intro-in absolute" />
 
@@ -161,7 +161,7 @@ export default function PitchExplorer() {
               const s = depth((z.area[1] + z.area[3]) / 2);
               const on = active === z.id || hover === z.id;
               return (
-                <span key={z.id} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: pct(x, VW), top: pct(y, VH), fontSize: `clamp(8px, ${(1.3 * (0.62 + 0.38 * s)).toFixed(3)}vw, 18px)` }}>
+                <span key={z.id} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: pct(x, VW), top: pct(y, VH), fontSize: `clamp(var(--marker-min), ${(1.3 * (0.62 + 0.38 * s)).toFixed(3)}vw, 23px)` }}>
                   <button
                     type="button"
                     aria-label={`${z.title}: ${z.caption}`}
@@ -225,7 +225,7 @@ export default function PitchExplorer() {
       </div>
 
       {/* The same areas as a plain list */}
-      <div className="relative mx-auto w-full max-w-[1440px] px-[6%] pt-10 pb-16 max-sm:px-4">
+      <div className="relative mx-auto w-full max-w-[1920px] px-[6%] pt-10 pb-16 max-sm:px-4">
         <p className={`m-0 flex items-center gap-4 ${mono} text-ink/60`}>
           <span className="h-px flex-1 bg-ink/30" />All areas<span className="h-px flex-1 bg-ink/30" />
         </p>

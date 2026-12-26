@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DraftProgramPage from "@/components/DraftProgramPage";
 
 export const metadata: Metadata = {
-  title: "Draft: Power FC",
+  title: "Power FC | High Performance Academy",
   robots: { index: false, follow: false },
 };
 

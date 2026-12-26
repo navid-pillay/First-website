@@ -33,7 +33,7 @@ const FLOATERS: { className: string; viewBox: string; dots: Dot[]; trails: strin
   { className: "top-[9%] right-[-1.2%] w-[11%]", ...TRAVELLER, travels: true },
 ];
 
-const mono = "font-mono text-[0.68rem] font-semibold uppercase leading-none tracking-[0.14em]";
+const mono = "font-mono text-[0.68rem] font-semibold uppercase leading-[1.5] tracking-[0.14em]";
 
 /** One line of the headline, with its index number and a hairline rule on its baseline. */
 function Line({ n, rule, text, children }: { n: string; rule: number; text: number; children: ReactNode }) {
@@ -53,12 +53,12 @@ export default function PowerFcHero({ fullScreen = false, intro = false, scrollA
   return (
     <section data-hero className={cn("relative bg-paper", scrollAway ? "overflow-x-clip" : "overflow-hidden", intro && "hero-intro")}>
       <div className={cn(
-          "relative mx-auto h-[min(calc(100svh-76px),860px)] min-h-[560px] w-full max-w-[1440px] max-[860px]:h-auto max-[860px]:min-h-[min(calc(100svh-110px),780px)]",
+          "relative mx-auto h-[min(calc(100svh-76px),1080px)] min-h-[560px] w-full max-w-[1920px] max-[860px]:h-auto max-[860px]:min-h-[min(calc(100svh-110px),780px)]",
           fullScreen && "h-svh",
         )}>
         {/* Swiss grid: a ruled top band with captions, and the text column's left rule */}
         <span aria-hidden="true" style={at(0.15)} className="intro-x absolute top-[4.5%] right-[3%] left-[6%] h-px bg-ink max-[860px]:hidden" />
-        <div aria-hidden="true" style={at(LATE_AT + 0.1)} className={cn(mono, "intro-in absolute top-[4.5%] right-[3%] left-[6%] grid grid-cols-4 gap-6 pt-3 text-ink max-[860px]:hidden")}>
+        <div aria-hidden="true" style={at(LATE_AT + 0.1)} className={cn(mono, "intro-in absolute top-[4.5%] right-[3%] left-[6%] grid grid-cols-4 gap-6 pt-2 text-ink max-[860px]:hidden")}>
           <span>Power FC<br /><span className="text-ink/55">High Performance Academy</span></span>
           <span>Boys U8–U18<br /><span className="text-ink/55">Girls U8–U14</span></span>
           <span>Season<br /><span className="text-ink/55">January–November</span></span>
@@ -81,8 +81,8 @@ export default function PowerFcHero({ fullScreen = false, intro = false, scrollA
 
         <HalftonePortrait introAt={intro ? PLAYER_AT * 1000 : 0} lateAt={intro ? LATE_AT * 1000 : 0} scrollAway={scrollAway} />
 
-        <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[9%] max-[860px]:px-5 max-[860px]:pt-[min(106vw,560px)] max-[860px]:pb-12">
-          <h1 className={cn(!intro && "rise-in", "relative m-0 w-fit pl-[3.2rem] text-[clamp(3rem,7.4vw,7.4rem)] uppercase leading-[0.98] tracking-[-0.01em] max-[860px]:pl-0")}>
+        <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[min(9%,15svh)] max-[860px]:px-5 max-[860px]:pt-[98vw] max-sm:pt-[min(106vw,560px)] max-[860px]:pb-12">
+          <h1 className={cn(!intro && "rise-in", "relative m-0 w-fit pl-[3.2rem] text-[min(6.9vw,11.7svh,8.3rem)] uppercase leading-[0.98] tracking-[-0.01em] max-[860px]:pl-0 max-[860px]:text-[clamp(3rem,10vw,5.4rem)]")}>
             <span className="sr-only">Power FC Academy: </span>
             <Line n="01" rule={0.5} text={LATE_AT + 0.1}>
               <span className="block text-transparent [-webkit-text-stroke:2px_var(--color-ink)]">Learn.</span>

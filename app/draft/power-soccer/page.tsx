@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DraftProgramPage from "@/components/DraftProgramPage";
 
 export const metadata: Metadata = {
-  title: "Draft: Power Soccer",
+  title: "Power Soccer Inc. | Training & Soccer Schools",
   robots: { index: false, follow: false },
 };
 

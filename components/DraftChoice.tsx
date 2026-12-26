@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Blobs, { type Dot } from "@/components/heroes/Blobs";
 import DotCluster from "@/components/heroes/DotCluster";
 import { Crosshair, Sparkle } from "@/components/heroes/FcHeroArt";
-import { CONTACT } from "@/lib/site";
 import SlimeSplit from "@/components/SlimeSplit";
 import { cn } from "@/lib/utils";
 
@@ -42,8 +41,8 @@ const PATCHES = [
 const BAND = [
   ["Power Soccer Inc.", "Est. 1996"],
   ["Power FC Academy", "Est. 2005"],
-  [CONTACT.addressLines[0], CONTACT.addressLines[1]],
-  [CONTACT.email, CONTACT.phone],
+  ["Soccer schools", "Year-round"],
+  ["Toronto, ON", "& the GTA"],
 ];
 
 export default function DraftChoice() {
@@ -79,7 +78,7 @@ export default function DraftChoice() {
 
   return (
     <section className="relative overflow-x-clip">
-      <div className="relative mx-auto w-full max-w-[1440px] pb-[45svh]">
+      <div className="relative mx-auto w-full max-w-[1920px] pb-[34svh]">
         {/* Poster details, as in the hero */}
         <svg aria-hidden="true" viewBox="0 0 2000 2000" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none">
           {/* The hero's two green arcs, carried on and curving away off the left edge */}
@@ -100,7 +99,7 @@ export default function DraftChoice() {
         <span aria-hidden="true" className="absolute top-[54%] right-[0.8%] h-[9%] w-[5%] bg-[#9fa29f] max-[860px]:hidden" />
         <Sparkle className="absolute top-[24%] right-[26%] w-[2.6%] min-w-5 text-ink" />
         <Sparkle className="absolute top-[86%] left-[12%] w-[1.8%] min-w-4 text-ink max-[860px]:hidden" />
-        <Crosshair className="absolute top-[40%] left-[66%] w-[6%] min-w-12 text-ink/70 max-[860px]:hidden" />
+        <Crosshair className="absolute top-[33%] left-[80%] w-[6%] min-w-12 text-ink/70 max-[860px]:hidden" />
         <Crosshair className="absolute top-[74%] right-[3%] w-[5%] min-w-10 text-ink/70 max-[860px]:hidden" />
 
         {/* A ruled band of captions near the bottom, like the hero's top band */}
@@ -111,7 +110,7 @@ export default function DraftChoice() {
         </div>
 
         {/* The hero's left rule, carrying on down the page */}
-        <span aria-hidden="true" className="absolute top-0 bottom-[30svh] left-[6%] w-px max-[860px]:left-3">
+        <span aria-hidden="true" className="absolute top-0 bottom-[22svh] left-[6%] w-px max-[860px]:left-3">
           <span ref={lineRef} style={{ transform: "scaleY(0)" }} className="block h-full w-full origin-top bg-ink" />
         </span>
 

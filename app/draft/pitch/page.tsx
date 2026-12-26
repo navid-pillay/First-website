@@ -3,7 +3,7 @@ import DraftNav from "@/components/DraftNav";
 import PitchExplorer from "@/components/PitchExplorer";
 
 export const metadata: Metadata = {
-  title: "Draft: The Pitch",
+  title: "The Pitch | Power Soccer & Power FC",
   robots: { index: false, follow: false },
 };
 

@@ -35,7 +35,7 @@ export function ProgramPageBody({ program, preview = false }: { program: Program
   const p = PROGRAMS[program];
   const dots: Dot[] = p.splat;
   return (
-        <div className="relative mx-auto flex min-h-[calc(100svh-76px)] w-full max-w-[1440px] flex-col px-[6%] pt-10 pb-12 max-sm:px-5">
+        <div className="relative mx-auto flex min-h-[calc(100svh-76px)] w-full max-w-[1920px] flex-col px-[6%] pt-10 pb-12 max-sm:px-5">
           {/* Ruled caption band, as on the draft's hero */}
           <div className={`grid grid-cols-3 gap-6 border-t border-ink pt-2.5 text-ink ${mono} max-sm:grid-cols-1 max-sm:gap-1`}>
             <span>[{p.index}] {p.meta[0]}</span>

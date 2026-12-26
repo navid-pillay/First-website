@@ -295,7 +295,7 @@ export default function SlimeSplit() {
         {PROGRAMS.map((p, i) => (
           <Link key={p.name} href={p.href} onPointerEnter={openPreview(i)} onPointerLeave={closePreview} className="group flex flex-col items-center gap-6 text-ink no-underline">
             {/* The splat lands centred on this slot; the logo pops in over it */}
-            <span ref={(el) => { slotRefs.current[i] = el; }} className="relative z-30 grid aspect-square w-[clamp(170px,22vw,280px)] place-items-center">
+            <span ref={(el) => { slotRefs.current[i] = el; }} className="relative z-30 grid aspect-square w-[clamp(170px,22vw,350px)] place-items-center">
               {shown[i] && <ProgramBubble program={p.key} open={hovered === i} size={bubble} offset={bubbleAt} />}
               <span
                 ref={(el) => { logoRefs.current[i] = el; }}
@@ -310,8 +310,8 @@ export default function SlimeSplit() {
             </span>
             <span className="flex flex-col items-center gap-1 text-center">
               <span className="font-mono text-[0.72rem] font-bold tracking-[0.16em] text-ink/60">[{p.index}]</span>
-              <strong className="font-display text-[clamp(1.2rem,2.2vw,1.6rem)] font-normal uppercase leading-none group-hover:underline group-hover:decoration-ink group-hover:decoration-2 group-hover:underline-offset-[6px] group-focus-visible:underline">{p.name}</strong>
-              <span className="font-mono text-[0.75rem] uppercase tracking-[0.12em] text-ink/70">{p.tagline}</span>
+              <strong className="bg-paper px-1.5 font-display text-[clamp(1.2rem,2.2vw,1.6rem)] font-normal uppercase leading-none group-hover:underline group-hover:decoration-ink group-hover:decoration-2 group-hover:underline-offset-[6px] group-focus-visible:underline">{p.name}</strong>
+              <span className="bg-paper px-1.5 font-mono text-[0.75rem] uppercase tracking-[0.12em] text-ink/70">{p.tagline}</span>
             </span>
           </Link>
         ))}

@@ -188,7 +188,8 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sp = w < 860 ? 5 : 7;
+      // Bigger dots on very wide screens, so the picture looks the same there.
+      sp = w < 860 ? 5 : 7 * Math.max(1, w / 1440);
       if (w < 860) {
         // Phones: the player fills the width, standing above the slogan.
         const sc = (w * 0.9) / PHOTO.shoulders;

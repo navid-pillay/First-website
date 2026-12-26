@@ -140,7 +140,8 @@ export default function HalftonePhoto({ src, width, height, className = "", inte
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // The main hero's dot spacing: 7px apart, 5px on phones.
-      sp = window.innerWidth < 860 ? spacing * 0.75 : spacing;
+      // Bigger on very wide screens, as there.
+      sp = window.innerWidth < 860 ? spacing * 0.75 : spacing * Math.min(4 / 3, Math.max(1, window.innerWidth / 1440));
       box = null;
       cols = Math.ceil(w / sp) + 1; rows = Math.ceil(h / sp) + 1;
       sample();
