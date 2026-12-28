@@ -423,3 +423,14 @@ html:not(.js) .reveal {
 }
 .pitch-pulse { animation: pitch-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .pitch-pulse { animation: none; opacity: 0; } }
+
+/* The hero's "scroll to begin tour" arrow: drops onto its line, squashes a
+   little as it lands, then springs back up */
+@keyframes scroll-arrow {
+  0%, 100% { transform: translateY(-7px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  42% { transform: translateY(0) scale(0.97, 1.04); animation-timing-function: ease-out; }
+  52% { transform: translateY(0) scale(1.14, 0.8); animation-timing-function: ease-in-out; }
+  63% { transform: translateY(0) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.1, 0.4, 0.5, 1); }
+}
+.scroll-arrow { transform-origin: bottom; animation: scroll-arrow 1.6s infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-arrow { animation: none; } }

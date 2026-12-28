@@ -46,6 +46,21 @@ function Line({ n, rule, text, children }: { n: string; rule: number; text: numb
   );
 }
 
+/** "Scroll to begin tour", with an arrow that drops onto a thin line, squashes a little and springs back up. */
+function ScrollPrompt() {
+  return (
+    <p style={at(LATE_AT + 1.2)} className={cn(mono, "intro-in pointer-events-none absolute bottom-[min(2.8svh,28px)] left-[calc(6%+3.2rem)] z-10 m-0 flex items-end gap-2.5 text-ink max-[860px]:bottom-4 max-[860px]:left-5")}>
+      <span aria-hidden="true" className="flex flex-col items-center">
+        <svg viewBox="0 0 12 18" className="scroll-arrow h-[18px] w-3" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M6 0 V16 M1 11 L6 16.5 L11 11" />
+        </svg>
+        <span className="block h-0.5 w-5 bg-green" />
+      </span>
+      <span className="bg-paper pr-1.5 leading-none">Scroll to begin tour</span>
+    </p>
+  );
+}
+
 // With `scrollAway`, the player's dots gradually shrink and fade as the page
 // scrolls, and dissolve below the hero instead of stopping at its edge (so
 // the hero clips only sideways).
@@ -81,7 +96,7 @@ export default function PowerFcHero({ fullScreen = false, intro = false, scrollA
 
         <HalftonePortrait introAt={intro ? PLAYER_AT * 1000 : 0} lateAt={intro ? LATE_AT * 1000 : 0} scrollAway={scrollAway} />
 
-        <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[min(9%,15svh)] max-[860px]:px-5 max-[860px]:pt-[98vw] max-sm:pt-[min(106vw,560px)] max-[860px]:pb-12">
+        <div className={cn("pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[min(9%,15svh)] max-[860px]:px-5 max-[860px]:pt-[98vw] max-sm:pt-[min(106vw,560px)] max-[860px]:pb-12", scrollAway && "max-[860px]:pb-[4.75rem] max-sm:pt-[clamp(232px,calc(100svh-335px),min(106vw,560px))]")}>
           <h1 className={cn(!intro && "rise-in", "relative m-0 w-fit pl-[3.2rem] text-[min(6.9vw,11.7svh,8.3rem)] uppercase leading-[0.98] tracking-[-0.01em] max-[860px]:pl-0 max-[860px]:text-[clamp(3rem,10vw,5.4rem)]")}>
             <span className="sr-only">Power FC Academy: </span>
             <Line n="01" rule={0.5} text={LATE_AT + 0.1}>
@@ -95,6 +110,7 @@ export default function PowerFcHero({ fullScreen = false, intro = false, scrollA
             </Line>
           </h1>
         </div>
+        {scrollAway && <ScrollPrompt />}
       </div>
     </section>
   );

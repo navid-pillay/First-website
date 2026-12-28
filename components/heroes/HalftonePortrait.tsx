@@ -192,7 +192,9 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       sp = w < 860 ? 5 : 7 * Math.max(1, w / 1440);
       if (w < 860) {
         // Phones: the player fills the width, standing above the slogan.
-        const sc = (w * 0.9) / PHOTO.shoulders;
+        // On short screens he is a little smaller, so he still ends at the slogan.
+        const slogan = canvas.parentElement?.querySelector("h1")?.offsetTop ?? Infinity;
+        const sc = Math.min((w * 0.9) / PHOTO.shoulders, ((slogan - 16) * 0.98) / (PHOTO.height - PHOTO.headTop));
         fit = { s: sc, x: w * 0.5 - PHOTO.headX * sc, y: 16 - PHOTO.headTop * sc };
       } else {
         // Wide screens: a big player on the right, head near the top and
