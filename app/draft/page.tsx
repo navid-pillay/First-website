@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import DraftChoice from "@/components/DraftChoice";
-import DraftInfo from "@/components/DraftInfo";
 import DraftNav from "@/components/DraftNav";
-import PowerFcHero from "@/components/heroes/PowerFcHero";
-import ScrollBounce from "@/components/ScrollBounce";
+import ClubTour from "@/components/tour/ClubTour";
 
-// Draft: the Power FC hero with its opening sequence, then (as you scroll) the
-// two programs, then About, Locations and Contact, under a sticky navigation
-// bar. The content bounces a little
-// as it scrolls and fades out under the bar. No footer or intro screen.
+// Draft: the club tour. It opens on the Power FC hero with its opening
+// sequence; scrolling then travels forward into the page instead of down it.
 export const metadata: Metadata = {
   title: "Power Soccer & Power FC | Toronto",
   robots: { index: false, follow: false },
@@ -19,11 +14,7 @@ export default function DraftPage() {
     <>
       <DraftNav />
       <main className="bg-paper">
-        <ScrollBounce>
-          <PowerFcHero intro scrollAway />
-          <DraftChoice />
-          <DraftInfo />
-        </ScrollBounce>
+        <ClubTour />
       </main>
     </>
   );

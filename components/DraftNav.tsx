@@ -40,7 +40,7 @@ export default function DraftNav() {
       </div>
       {/* A soft fade under the bar, so the page melts away as it scrolls up
           beneath it instead of being cut off on a hard edge */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-14 bg-linear-to-b from-paper/92 to-paper/0 max-sm:h-10" />
+      <span aria-hidden="true" className="nav-fade pointer-events-none absolute inset-x-0 top-full h-14 bg-linear-to-b from-paper/92 to-paper/0 max-sm:h-10" />
     </header>
   );
 }

@@ -434,3 +434,10 @@ html:not(.js) .reveal {
 }
 .scroll-arrow { transform-origin: bottom; animation: scroll-arrow 1.6s infinite; }
 @media (prefers-reduced-motion: reduce) { .scroll-arrow { animation: none; } }
+
+/* The club tour's window: it fills the screen below the navigation bar */
+.tour-stage { --bar: 76px; top: var(--bar); height: calc(100svh - var(--bar)); }
+@media (max-width: 39.99rem) { .tour-stage { --bar: 104px; } }
+/* No paper-coloured fade under the bar while the tour is in the dark tunnel */
+.nav-fade { transition: opacity 0.4s; }
+html[data-tunnel] .nav-fade { opacity: 0; }
