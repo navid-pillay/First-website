@@ -53,19 +53,19 @@ export const BURSTS: { z: number; label: string; bits: Bit[] }[] = [
     z: Z.map, label: "Where we play",
     bits: [
       { at: [25, 11], phone: [38, 7], deep: 1.2, tilt: -4, className: cn(LARGE, GREEN), children: "Across Toronto" },
-      { at: [85, 74], phone: [40, 88], deep: 0.95, tilt: 2, className: NOTE, children: <>Close to home for families throughout the city.<span className={cn(mono, "mt-2 flex items-center gap-2 text-[0.66rem]")}><i className="h-2.5 w-2.5 rounded-full border border-ink bg-green" />Training</span><span className={cn(mono, "flex items-center gap-2 text-[0.66rem]")}><i className="h-2.5 w-2.5 border border-ink bg-green" />PA day camps</span></> },
+      { at: [85, 74], phone: [70, 83], deep: 0.95, tilt: 2, className: NOTE, children: <>Close to home for families throughout the city.<span className={cn(mono, "mt-2 flex items-center gap-2 text-[0.66rem]")}><i className="h-2.5 w-2.5 rounded-full border border-ink bg-green" />Training</span><span className={cn(mono, "flex items-center gap-2 text-[0.66rem]")}><i className="h-2.5 w-2.5 border border-ink bg-green" />PA day camps</span><span className={cn(mono, "flex items-center gap-2 text-[0.66rem]")}><i className="h-2.5 w-2.5 rotate-45 border border-ink bg-green" />Team training</span></> },
     ],
   },
   {
-    z: Z.split, label: "One club, two halves",
+    z: Z.split, label: "One organization, two sides",
     bits: [
-      { at: [50, 10], phone: [50, 7], deep: 1.4, tilt: -2, className: cn(LARGE, PAPER), children: "One club. Two halves." },
+      { at: [50, 10], phone: [50, 7], deep: 1.4, tilt: -2, className: cn(LARGE, PAPER), children: "One organization" },
       { at: [25, 31], phone: [26, 21], deep: 1.1, tilt: -4, className: "", children: <Image src={psLogo} alt="" className="h-auto w-[clamp(130px,21vw,360px)]" /> },
       { at: [75, 31], phone: [76, 21], deep: 1.1, tilt: 4, className: "", children: <FcCrest className="h-[clamp(96px,min(17vw,27svh),260px)] w-auto" /> },
       { at: [25, 53], phone: [36, 37], deep: 0.95, tilt: 3, className: cn(LARGE, INK), children: "Power Soccer Inc." },
       { at: [75, 53], phone: [62, 68], deep: 0.95, tilt: -3, className: cn(LARGE, GREEN), children: "Power FC" },
-      { at: [25, 73], phone: [38, 52.5], deep: 0.9, tilt: -2, className: NOTE, children: "Training for every player, since 1996. Soccer schools, camps, team and private training." },
-      { at: [75, 73], phone: [62, 82], deep: 0.9, tilt: 2, className: NOTE, children: "The high performance academy, since 2005. Boys and girls squads that play for the crest." },
+      { at: [25, 73], phone: [38, 52.5], deep: 0.9, tilt: -2, className: NOTE, children: <><b>The training and development side.</b> Soccer schools, camps, team and private training, since 1996.</> },
+      { at: [75, 73], phone: [62, 82], deep: 0.9, tilt: 2, className: NOTE, children: <><b>The competitive side.</b> The high performance academy, with boys and girls squads, since 2005.</> },
     ],
   },
   {

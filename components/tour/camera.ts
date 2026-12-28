@@ -21,9 +21,9 @@ export const smooth = (a: number, b: number, x: number) => {
 // and then the pitch beyond it.
 export const START = -44;
 export const Z = {
-  start: START + 1, club: -40.2, map: -36.2, gate: -32, // the grounds
-  split: -28.8, programs: -25.4, contact: -21.8, changeroom: -20, // the concourse, up to the changeroom door
-  values: -16.6, mission: -13.6, tunnel: -11.4, // the changeroom, up to the tunnel door
+  start: START + 1, club: -40.2, map: -36.2, football: -34, gate: -32, // the grounds
+  split: -28.8, programs: -25.4, contact: -21.8, shirt: -20.5, changeroom: -20, // the concourse, up to the changeroom door
+  values: -16.6, mission: -13.6, crest: -11.9, tunnel: -11.4, // the changeroom, up to the tunnel door
   academy: -8.2, joining: -4.9, tunnelEnd: -1.6,
   player: 2.4, pitch: 3.2, soccer: 7, fc: 12, goal: 22,
 };
@@ -35,16 +35,18 @@ type Leg = [length: number, to: number, kind: "go" | "stay" | "pass"];
 const DRIFT = 0.06;
 const PACE = 0.85; // window heights of scrolling per unit of length
 const stop = (go: number, z: number, stay: number): Leg[] => [[go, z - 1 - DRIFT, "go"], [stay, z - 1 + DRIFT, "stay"]];
+/** A short halt where a picture made of dots lines up (world.ts, gatherings). */
+const gather = (go: number, z: number): Leg[] => [[go, z - 1.14, "go"], [0.3, z - 1.07, "stay"]];
 const LEGS = ([
   [0.08, START, "pass"],
   ...stop(1, Z.club, 0.6),
   [1.4, Z.map - 1.18, "go"], [2.2, Z.map - 0.98, "pass"], [0.4, Z.map - 0.96, "stay"],
-  ...stop(1.7, Z.split, 0.7),
+  ...gather(1.2, Z.football), ...stop(1.4, Z.split, 0.7),
   ...stop(1, Z.programs, 0.7),
   ...stop(1, Z.contact, 0.5),
-  ...stop(1.4, Z.values, 0.7),
+  ...gather(0.7, Z.shirt), ...stop(1.4, Z.values, 0.7),
   ...stop(0.9, Z.mission, 0.7),
-  ...stop(1.4, Z.academy, 0.6),
+  ...gather(0.8, Z.crest), ...stop(1.3, Z.academy, 0.6),
   ...stop(0.9, Z.joining, 0.7),
   [1.2, 0, "go"], [0.5, 0, "stay"],
   ...stop(1.7, Z.soccer, 0.4),

@@ -54,14 +54,16 @@ const NAMES: Record<string, { side: 1 | -1; up?: number }> = {
   "head-office": { side: 1, up: 0.022 }, "east-york": { side: -1, up: -0.03 }, leaside: { side: 1 }, "forest-hill": { side: -1 }, danforth: { side: -1 },
   "north-toronto": { side: -1 }, "lawrence-park": { side: -1 }, "york-mills": { side: 1, up: 0.03 }, "bloor-west": { side: 1 },
 };
+/** Each kind has its own marker: a circle, a square and a diamond. Team training is usually at Crescent School, in Leaside. */
+type Kind = "training" | "camp" | "team";
 // Where the PA day camps run, besides East York (from the club's programs).
 const CAMPS = [
-  { id: "central-tech", name: "West Toronto", note: "Central Tech Stadium", camp: true, lat: 43.6627, lng: -79.4113, side: 1 as const, up: 0, query: "Central Tech Stadium, Toronto, ON" },
-  { id: "downsview", name: "North York", note: "The Hangar, Downsview Park", camp: true, lat: 43.7466, lng: -79.479, side: 1 as const, up: 0, query: "The Hangar at Downsview Park, Toronto, ON" },
+  { id: "central-tech", name: "West Toronto", note: "Central Tech Stadium", kind: "camp" as Kind, lat: 43.6627, lng: -79.4113, side: 1 as const, up: 0, query: "Central Tech Stadium, Toronto, ON" },
+  { id: "downsview", name: "North York", note: "The Hangar, Downsview Park", kind: "camp" as Kind, lat: 43.7466, lng: -79.479, side: 1 as const, up: 0, query: "The Hangar at Downsview Park, Toronto, ON" },
 ];
 export const BEACONS = [
   ...LOCATIONS.map((l) => ({
-    id: l.id, name: l.name, note: l.id === "head-office" ? "" : l.venue || l.address.split(",")[0], camp: l.id === "east-york", lat: l.lat, lng: l.lng,
+    id: l.id, name: l.name, note: l.id === "head-office" ? "" : l.id === "leaside" ? "Crescent School" : l.venue || l.address.split(",")[0], kind: (l.id === "east-york" ? "camp" : l.id === "leaside" ? "team" : "training") as Kind, lat: l.lat, lng: l.lng,
     side: NAMES[l.id]?.side ?? 1, up: NAMES[l.id]?.up ?? 0, query: l.address || `${l.name}, Toronto, ON`,
   })),
   ...CAMPS,
@@ -132,7 +134,9 @@ export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number) {
     ctx.globalAlpha = a * on * (1 - t); ctx.beginPath(); ctx.arc(p.x, p.y, (8 + 30 * t) * s, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = a * on;
     ctx.beginPath();
-    if (b.camp) ctx.rect(p.x - 7 * s, p.y - 7 * s, 14 * s, 14 * s); else ctx.arc(p.x, p.y, 7 * s, 0, Math.PI * 2);
+    if (b.kind === "camp") ctx.rect(p.x - 7 * s, p.y - 7 * s, 14 * s, 14 * s);
+    else if (b.kind === "team") { const q = 11 * s; ctx.moveTo(p.x, p.y - q); ctx.lineTo(p.x + q, p.y); ctx.lineTo(p.x, p.y + q); ctx.lineTo(p.x - q, p.y); }
+    else ctx.arc(p.x, p.y, 7 * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8 * s, 0, Math.PI * 2); ctx.fill();
   });
