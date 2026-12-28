@@ -4,7 +4,7 @@
 5:I[47420,["$2"],"default"]
 6:I[39756,["$2"],"default"]
 7:I[37457,["$2"],"default"]
-:HL["/First-website/_next/static/chunks/2r1cd6jzwuj3n.css","style"]
+:HL["/First-website/_next/static/chunks/3rtk-sii6bw2c.css","style"]
 4:T874,(function () {
   document.documentElement.classList.add("js");
   // On the draft, a reload always starts at the top (the hero), instead of
@@ -32,7 +32,7 @@
   // Browsers may show a saved copy of the site for a few minutes after a new
   // version is published. Ask the server which version is live and, if this
   // page is older, load the new one (once, so it can never loop).
-  var id = "20261228044819-7089997";
+  var id = "20261228045625-59be4de";
   if (!id || !window.fetch) return;
   var base = "/First-website";
   fetch(base + "/version.txt?t=" + Date.now(), { cache: "no-store" })
@@ -52,9 +52,9 @@ e:X
 e:C
 f:[["children",{"s":"__PAGE__","h":160,"d":{"r":"$L10","p":"$@11","v":null,"s":"$a"}}]]
 b:[["children",{"s":"draft","h":96,"d":{"r":"$Lc","p":"$@d","v":"$e","s":"$a"},"c":"$Qf"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/First-website/_next/static/chunks/2r1cd6jzwuj3n.css","precedence":"next"}],["$","script","script-0",{"src":"/First-website/_next/static/chunks/2j37rymddtmv8.js","async":true}]],["$","html",null,{"lang":"en","className":"_Gf0Na_variable","suppressHydrationWarning":true,"children":["$","body",null,{"children":[["$","$L3",null,{"id":"boot","strategy":"beforeInteractive","dangerouslySetInnerHTML":{"__html":"$4"}}],["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],"$L8"]}]}]],[]]}]}]]}]}]]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"},"h":{"r":"$L12","p":"$@13","v":null,"s":"$a"}},"a":"$@14","u":"$@15","b":"6fLCA38nAO16suCPuUB6Z"}
-16:"/First-website/_next/static/chunks/0q5sbxfgu_c3e.js"
-17:"/First-website/_next/static/chunks/0pm6yhi0qqyxn.js"
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/First-website/_next/static/chunks/3rtk-sii6bw2c.css","precedence":"next"}],["$","script","script-0",{"src":"/First-website/_next/static/chunks/2j37rymddtmv8.js","async":true}]],["$","html",null,{"lang":"en","className":"_Gf0Na_variable","suppressHydrationWarning":true,"children":["$","body",null,{"children":[["$","$L3",null,{"id":"boot","strategy":"beforeInteractive","dangerouslySetInnerHTML":{"__html":"$4"}}],["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],"$L8"]}]}]],[]]}]}]]}]}]]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"},"h":{"r":"$L12","p":"$@13","v":null,"s":"$a"}},"a":"$@14","u":"$@15","b":"4bXVcWGexVqv7jA8YBLhT"}
+16:"/First-website/_next/static/chunks/0746rqvpnpuow.js"
+17:"/First-website/_next/static/chunks/2q_f49jo0162m.js"
 18:"/First-website/_next/static/chunks/35dt8xqeue344.js"
 19:I[22016,["$2","$16","$17","$18"],""]
 1a:I[5500,["$2","$16","$17","$18"],"Image"]
@@ -75,8 +75,8 @@ c:["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children
 1e:["$","li","Contact",{"children":["$","$L19",null,{"href":"/draft/#contact","className":"relative inline-flex min-h-11 items-center font-mono text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink no-underline after:absolute after:inset-x-0 after:bottom-2 after:h-1 after:origin-left after:scale-x-0 after:bg-green after:transition-transform after:duration-200 after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100","children":"Contact"}]}]
 1f:["$","span",null,{"aria-hidden":"true","className":"nav-fade pointer-events-none absolute inset-x-0 top-full h-14 bg-linear-to-b from-paper/92 to-paper/0 max-sm:h-10"}]
 20:["$","main",null,{"className":"bg-paper","children":["$","$L2a",null,{}]}]
-21:["$","script","script-0",{"src":"/First-website/_next/static/chunks/0q5sbxfgu_c3e.js","async":true}]
-22:["$","script","script-1",{"src":"/First-website/_next/static/chunks/0pm6yhi0qqyxn.js","async":true}]
+21:["$","script","script-0",{"src":"/First-website/_next/static/chunks/0746rqvpnpuow.js","async":true}]
+22:["$","script","script-1",{"src":"/First-website/_next/static/chunks/2q_f49jo0162m.js","async":true}]
 23:["$","script","script-2",{"src":"/First-website/_next/static/chunks/35dt8xqeue344.js","async":true}]
 24:["$","$L2b",null,{"children":["$","$29",null,{"name":"Next.MetadataOutlet","children":"$@2c"}]}]
 15:true
