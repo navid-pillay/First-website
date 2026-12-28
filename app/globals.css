@@ -442,4 +442,4 @@ html:not(.js) .reveal {
 .nav-fade { transition: opacity 0.4s; }
 html[data-tunnel] .nav-fade { opacity: 0; }
 /* Things on the tour can only be clicked while they can be seen */
-[data-stand]:not([data-live]) a { pointer-events: none !important; }
+[data-stand]:not([data-live]) a, a[data-bit]:not([data-live]), a[data-beacon]:not([data-live]) { pointer-events: none !important; }

@@ -14,28 +14,43 @@ export const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-// Where things stand along the path. The tour starts in the players' tunnel
-// (z below 0); its lights white out the view, which clears on the hero at z 0,
-// with the player and then the pitch beyond it.
-export const START = -9;
-export const Z = { start: START + 1, club: -5.2, tunnelEnd: -1.6, player: 2.4, pitch: 3.2, soccer: 7, fc: 12, locations: 16, goal: 24 };
-export const SIGN_GAP = 1; // between pairs of location signs
-const LAST_SIGNS = Z.locations + 3 * SIGN_GAP;
+// Where things stand along the path. The tour starts outside, in the stadium
+// grounds, and goes through the gates, the concourse, the changeroom and the
+// players' tunnel, meeting all the club's information on the way. The tunnel's
+// lights white out the view, which clears on the hero at z 0, with the player
+// and then the pitch beyond it.
+export const START = -44;
+export const Z = {
+  start: START + 1, club: -40.2, map: -36.2, gate: -32, // the grounds
+  split: -28.8, programs: -25.4, contact: -21.8, changeroom: -20, // the concourse, up to the changeroom door
+  values: -16.6, mission: -13.6, tunnel: -11.4, // the changeroom, up to the tunnel door
+  academy: -8.2, joining: -4.9, tunnelEnd: -1.6,
+  player: 2.4, pitch: 3.2, soccer: 7, fc: 12, goal: 22,
+};
 
-// The ride: [scroll length in window heights, camera z at its end, kind].
+// The ride: [scroll length, camera z at its end, kind].
 // "go" eases from stop to stop; "stay" barely drifts, so there is time to
-// read; "pass" moves at an even speed (along the location signs).
+// read; "pass" moves at an even speed (while the map lights up).
 type Leg = [length: number, to: number, kind: "go" | "stay" | "pass"];
-const DRIFT = 0.07;
-const LEGS: Leg[] = [
+const DRIFT = 0.06;
+const PACE = 0.85; // window heights of scrolling per unit of length
+const stop = (go: number, z: number, stay: number): Leg[] => [[go, z - 1 - DRIFT, "go"], [stay, z - 1 + DRIFT, "stay"]];
+const LEGS = ([
   [0.08, START, "pass"],
-  [0.8, Z.club - 1 - DRIFT, "go"], [0.5, Z.club - 1 + DRIFT, "stay"],
-  [1.4, 0, "go"], [0.5, 0, "stay"],
-  [1.7, Z.soccer - 1 - DRIFT, "go"], [0.5, Z.soccer - 1 + DRIFT, "stay"],
-  [1.1, Z.fc - 1 - DRIFT, "go"], [0.5, Z.fc - 1 + DRIFT, "stay"],
-  [1, Z.locations - 1 - DRIFT, "go"], [0.3, Z.locations - 1 + DRIFT, "stay"], [1.5, LAST_SIGNS - 1, "pass"],
-  [1.1, Z.goal - 1, "go"], [0.25, Z.goal - 1, "stay"],
-];
+  ...stop(1, Z.club, 0.6),
+  [1.4, Z.map - 1.18, "go"], [2.2, Z.map - 0.98, "pass"], [0.4, Z.map - 0.96, "stay"],
+  ...stop(1.7, Z.split, 0.7),
+  ...stop(1, Z.programs, 0.7),
+  ...stop(1, Z.contact, 0.5),
+  ...stop(1.4, Z.values, 0.7),
+  ...stop(0.9, Z.mission, 0.7),
+  ...stop(1.4, Z.academy, 0.6),
+  ...stop(0.9, Z.joining, 0.7),
+  [1.2, 0, "go"], [0.5, 0, "stay"],
+  ...stop(1.7, Z.soccer, 0.4),
+  ...stop(1, Z.fc, 0.4),
+  [1.4, Z.goal - 1, "go"], [0.25, Z.goal - 1, "stay"],
+] as Leg[]).map(([length, to, kind]): Leg => [length * PACE, to, kind]);
 /** Total scroll length, in window heights. */
 export const LENGTH = LEGS.reduce((a, l) => a + l[0], 0);
 

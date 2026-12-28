@@ -56,17 +56,17 @@ function Line({ n, rule, text, depth, children }: { n: string; rule: number; tex
   );
 }
 
-/** "Scroll to begin tour" (on dark, `light`), with an arrow that drops onto a thin line, squashes a little and springs back up. */
-export function ScrollPrompt({ text = "Scroll to begin tour", light = false }: { text?: string; light?: boolean }) {
+/** "Scroll to begin tour", with an arrow that drops onto a thin line, squashes a little and springs back up. */
+export function ScrollPrompt({ text = "Scroll to begin tour" }: { text?: string }) {
   return (
-    <p style={at(LATE_AT + 1.2)} className={cn(mono, "intro-in pointer-events-none absolute bottom-[min(2.8svh,28px)] left-[calc(6%+3.2rem)] z-10 m-0 flex items-end gap-2.5 text-ink max-[860px]:bottom-4 max-[860px]:left-5", light && "text-paper")}>
+    <p style={at(LATE_AT + 1.2)} className={cn(mono, "intro-in pointer-events-none absolute bottom-[min(2.8svh,28px)] left-[calc(6%+3.2rem)] z-10 m-0 flex items-end gap-2.5 text-ink max-[860px]:bottom-4 max-[860px]:left-5")}>
       <span aria-hidden="true" className="flex flex-col items-center">
         <svg viewBox="0 0 12 18" className="scroll-arrow h-[18px] w-3" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M6 0 V16 M1 11 L6 16.5 L11 11" />
         </svg>
         <span className="block h-0.5 w-5 bg-green" />
       </span>
-      <span className={cn("pr-1.5 leading-none", !light && "bg-paper")}>{text}</span>
+      <span className="bg-paper pr-1.5 leading-none">{text}</span>
     </p>
   );
 }

@@ -1,8 +1,9 @@
 import { camera, clamp01, EYE, smooth, START, Z } from "./camera";
+import { drawMap } from "./map";
 
 // Draws the club tour's world on one canvas, in the poster's ink and green:
-// the players' tunnel, the pitch with its lines and mowing stripes, stands of
-// halftone dots, floodlights, the three players (halftone, from the photo),
+// the stadium grounds, the concourse, the changeroom, the players' tunnel, the
+// pitch with its lines and mowing stripes, stands of halftone dots, floodlights, the three players (halftone, from the photo),
 // the goal, floating green blobs, and a football that leads the way and ends
 // up in the net. World units: x and y in stage heights (y down, 0 at eye
 // level), z along the path (see camera.ts).
@@ -70,7 +71,7 @@ const BLOB_SHAPES = [
 ];
 const BLOBS: [shape: number, x: number, y: number, z: number, width: number][] = [
   [1, -0.5, -0.12, 4.6, 0.16], [0, 0.62, -0.3, 5.4, 0.26], [0, -0.7, -0.34, 9.6, 0.26], [1, 0.62, -0.16, 10, 0.18],
-  [0, 0.55, -0.36, 14.4, 0.24], [1, -0.66, -0.3, 20.6, 0.18], [0, 0.6, -0.34, 21.4, 0.24],
+  [0, 0.55, -0.36, 14.4, 0.24], [1, -0.66, -0.3, 17.6, 0.18], [0, 0.6, -0.34, 19, 0.24],
 ];
 function blobImage(b: (typeof BLOB_SHAPES)[number]) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${b.w * 3}" height="${b.h * 3}" viewBox="0 0 ${b.w} ${b.h}"><filter id="g" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="0 0 0 0 0.259 0 0 0 0 0.886 0 0 0 0 0.008 0 0 0 24 -11"/></filter><g filter="url(#g)" stroke="#000" stroke-width="${b.width}" stroke-linecap="round" stroke-linejoin="round"><polyline points="${b.trail}" fill="none"/>${b.dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="none"/>`).join("")}</g></svg>`;
@@ -84,6 +85,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   let w = 0, h = 0;
+  const font = getComputedStyle(document.documentElement).getPropertyValue("--font-audiowide").split(",")[0] || "sans-serif";
   let kids: Dots | null = null;
   const photo = new Image();
   photo.onload = () => { kids = sampleKids(photo); };
@@ -151,9 +153,178 @@ export function createWorld(canvas: HTMLCanvasElement) {
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   };
 
+  // ---- Helpers for the rooms ----
+  /** A flat patch in the world (its near edge cut off at the camera). */
+  const patch = (pts: V3[], color: string, strength: number) => {
+    if (pts.every((p) => p[2] - camera.z < NEAR)) return;
+    ctx.globalAlpha = strength; ctx.fillStyle = color; ctx.beginPath();
+    pts.forEach(([x, y, z], i) => { const d = Math.max(NEAR, z - camera.z); if (i) ctx.lineTo(sx(x, d), sy(y, d)); else ctx.moveTo(sx(x, d), sy(y, d)); });
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  };
+  /** Side walls, ceiling and floor of a corridor, softly shaded, with their edges drawn. */
+  const shell = (z0: number, z1: number, half: number, top: number, shade: number) => {
+    for (const x of [-half, half]) {
+      patch([[x, top, z0], [x, top, z1], [x, GROUND, z1], [x, GROUND, z0]], INK, shade);
+      line([x, top, z0], [x, top, z1], 2); line([x, GROUND, z0], [x, GROUND, z1], 2);
+    }
+    patch([[-half, top, z0], [half, top, z0], [half, top, z1], [-half, top, z1]], INK, shade * 1.8);
+  };
+  const words = (text: string, x: number, y: number, z: number, size: number, color: string, strength = 1) => {
+    const d = z - camera.z, px = (size * h) / d;
+    if (d < 0.25 || px < 2.5) return;
+    ctx.globalAlpha = strength * smooth(0.25, 0.5, d); ctx.fillStyle = color;
+    ctx.font = `${px.toFixed(1)}px ${font}, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, sx(x, d), sy(y, d)); ctx.globalAlpha = 1;
+  };
+  const doorHalf = () => Math.min(0.44, (0.37 * w) / h);
+  const DOOR_TOP = -0.24;
+  /** The end wall of a room: shaded, with an open doorway and a sign over it. */
+  const endWall = (z: number, half: number, top: number, sign: string, shade: number) => {
+    const g = doorHalf();
+    patch([[-half, top, z], [-g, top, z], [-g, GROUND, z], [-half, GROUND, z]], INK, shade);
+    patch([[half, top, z], [g, top, z], [g, GROUND, z], [half, GROUND, z]], INK, shade);
+    patch([[-g, top, z], [g, top, z], [g, DOOR_TOP, z], [-g, DOOR_TOP, z]], INK, shade);
+    line([-half, top, z], [half, top, z], 2); line([-half, GROUND, z], [-g, GROUND, z], 2); line([g, GROUND, z], [half, GROUND, z], 2);
+    for (const s of [-1, 1]) line([s * g, GROUND, z], [s * g, DOOR_TOP, z], 6);
+    line([-g, DOOR_TOP, z], [g, DOOR_TOP, z], 6);
+    const y = (top + DOOR_TOP) / 2 + 0.01, sw = Math.min(half * 0.9, g * 1.05);
+    patch([[-sw, y - 0.055, z - 0.01], [sw, y - 0.055, z - 0.01], [sw, y + 0.055, z - 0.01], [-sw, y + 0.055, z - 0.01]], GREEN, 1);
+    words(sign, 0, y + 0.004, z - 0.02, Math.min(0.055, sw * 0.13), INK);
+  };
+
+  // ---- 1. The grounds: a path between trees and flags, up to the stadium ----
+  const grounds = () => {
+    const c = camera.z, z1 = Z.gate, wide = Math.min(1, (0.62 * w) / h);
+    // The stadium's front, seen from the very start.
+    const d = Math.max(NEAR, z1 - c), g = doorHalf(), strength = 0.35 + 0.65 * smooth(11, 5, d);
+    const W2 = 2.5, T = -1.05;
+    const wall = (x0: number, x1: number, y0: number, y1: number, color: string, a: number) => patch([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], color, a);
+    wall(-W2, -g, T, GROUND, INK, 0.07); wall(g, W2, T, GROUND, INK, 0.07); wall(-g, g, T, DOOR_TOP, INK, 0.07);
+    const edge = (x0: number, y0: number, x1: number, y1: number, width: number, color = INK) => {
+      ctx.globalAlpha = strength; ctx.strokeStyle = color; ctx.lineWidth = Math.min(7, Math.max(0.7, width / d));
+      ctx.beginPath(); ctx.moveTo(sx(x0, d), sy(y0, d)); ctx.lineTo(sx(x1, d), sy(y1, d)); ctx.stroke(); ctx.globalAlpha = 1;
+    };
+    // Roof line, storeys, and pillars; a halftone band of windows.
+    edge(-W2 - 0.3, T - 0.12, W2 + 0.3, T - 0.12, 5); edge(-W2 - 0.3, T - 0.12, -W2, T, 3); edge(W2 + 0.3, T - 0.12, W2, T, 3);
+    edge(-W2, T, W2, T, 3); edge(-W2, -0.42, W2, -0.42, 2.4); edge(-W2, -0.37, W2, -0.37, 5, GREEN);
+    for (let i = -5; i <= 5; i++) { const x = (i / 5) * W2; if (Math.abs(x) > g) edge(x, T, x, GROUND, 2); }
+    if (d > 0.3) {
+      ctx.fillStyle = INK; ctx.globalAlpha = strength * 0.75; ctx.beginPath();
+      for (let i = -40; i <= 40; i++) for (let r = 0; r < 4; r++) {
+        const px = sx(i * 0.0615, d), py = sy(-0.95 + r * 0.055, d), rad = ((0.008 + 0.014 * hash(i, r)) * h) / d;
+        if (px < -9 || px > w + 9 || rad < 0.25) continue;
+        ctx.moveTo(px + rad, py); ctx.arc(px, py, rad, 0, Math.PI * 2);
+      }
+      ctx.fill(); ctx.globalAlpha = 1;
+    }
+    words("POWER SOCCER", 0, -0.57, z1 - 0.02, Math.min(0.17, wide * 0.17), INK, strength);
+    for (const s of [-1, 1]) { edge(s * g, GROUND, s * g, DOOR_TOP, 7); edge(-g, DOOR_TOP, g, DOOR_TOP, 7); }
+    words("GATE 1", 0, DOOR_TOP - 0.05, z1 - 0.02, 0.055, INK, strength);
+    // Closed gates either side of the open one.
+    for (const s of [-1, 1]) for (let i = 0; i <= 8; i++) edge(s * (g + 0.2 + i * 0.06), GROUND, s * (g + 0.2 + i * 0.06), -0.12, 1.4);
+
+    // The path, with paving joints.
+    for (const s of [-1, 1]) ground(s * wide, START - 1, s * wide, z1, 2.4);
+    for (let z = Math.ceil(c); z < z1; z += 0.8) ground(-wide, z, wide, z, 1.2, INK, 0.3);
+    // Trees and flags along it, far to near.
+    for (let n = Math.ceil((z1 - START) / 1.5); n >= 0; n--) {
+      const z = START + 0.7 + n * 1.5, dz = z - c;
+      if (dz < 0.25 || dz > FAR || z > z1 - 0.4) continue;
+      for (const s of [-1, 1]) {
+        const x = s * (wide + 0.42 + 0.25 * hash(n, s + 2));
+        if (n % 2) {
+          line([x, GROUND, z], [x, -0.52, z], 3.5);
+          patch([[x, -0.52, z], [x + 0.3, -0.45, z], [x, -0.36, z]], GREEN, fog(dz) * smooth(0.25, 0.6, dz));
+        } else {
+          line([x, GROUND, z], [x, 0.02, z], 6);
+          for (const green of [false, true]) {
+            ctx.globalAlpha = 1; ctx.fillStyle = green ? GREEN : INK; ctx.beginPath();
+            for (let i = 0; i < 110; i++) {
+              if ((i % 7 === 0) !== green) continue;
+              const a = i * 2.39996, rr = Math.sqrt((i + 0.5) / 110);
+              dot(x + Math.cos(a) * rr * 0.27, -0.2 + Math.sin(a) * rr * 0.3, z + (hash(i, n) - 0.5) * 0.3, 0.006 + 0.016 * hash(i, n + 5));
+            }
+            ctx.fill();
+          }
+        }
+      }
+    }
+  };
+
+  // ---- 2. The concourse: pillars, a kiosk, framed halftone pictures ----
+  const concourse = () => {
+    const c = camera.z, z0 = Z.gate, z1 = Z.changeroom, half = Math.min(1.15, (0.6 * w) / h), top = -0.6;
+    shell(z0, z1, half, top, 0.07);
+    endWall(z1, half, top, "CHANGEROOM", 0.13);
+    for (let z = z0; z < z1; z += 0.75) ground(-half, z, half, z, 1, INK, 0.28);
+    for (const x of [-0.5, 0, 0.5]) ground(x * half, z0, x * half, z1, 1, INK, 0.28);
+    // One line on the floor, splitting in two: the club's two halves.
+    const fork = (z: number) => smooth(Z.split - 0.7, Z.split + 0.9, z) * half * 0.52;
+    for (const s of [-1, 1]) for (let z = Math.max(z0, Math.floor((c - 0.2) / 0.1) * 0.1); z < Math.min(z1, c + FAR); z += 0.1) {
+      const e = Math.min(z1, z + 0.1), x0 = s * fork(z), x1 = s * fork(e), t = 0.028;
+      patch([[x0 - (s < 0 ? t : 0), GROUND, z], [x0 + (s < 0 ? 0 : t), GROUND, z], [x1 + (s < 0 ? 0 : t), GROUND, e], [x1 - (s < 0 ? t : 0), GROUND, e]], s < 0 ? INK : GREEN, fog(Math.max(0, z - c)));
+    }
+    for (let last = Math.floor((z1 - z0 - 0.6) / 1.2), n = last; n >= 0; n--) {
+      const z = z0 + 0.5 + n * 1.2, dz = z - c;
+      if (dz > FAR || dz < -1) continue;
+      line([-half, top, z], [half, top, z], 5);
+      line([-half * 0.3, top + 0.02, z + 0.3], [half * 0.3, top + 0.02, z + 0.3], 7, GREEN);
+      for (const s of [-1, 1]) {
+        // Pillar standing off the wall.
+        const x = s * half * 0.93;
+        patch([[x, top, z], [x, top, z + 0.16], [x, GROUND, z + 0.16], [x, GROUND, z]], INK, fog(Math.max(0, dz)) * 0.85);
+        line([x, top, z], [x, GROUND, z], 3);
+        // A picture on the wall between pillars, printed in dots.
+        const a = z + 0.4, b = z + 1;
+        if (a - c > 0.2 && b < z1) {
+          line([s * half, -0.3, a], [s * half, -0.3, b], 3); line([s * half, 0.08, a], [s * half, 0.08, b], 3);
+          line([s * half, -0.3, a], [s * half, 0.08, a], 3); line([s * half, -0.3, b], [s * half, 0.08, b], 3);
+          const green = (n + (s > 0 ? 1 : 0)) % 3 === 0;
+          ctx.globalAlpha = 1; ctx.fillStyle = green ? GREEN : INK; ctx.beginPath();
+          for (let i = 1; i < 11; i++) for (let j = 1; j < 8; j++) {
+            const u = i / 11 - 0.5, v = j / 8 - 0.5, r = Math.max(0, 0.55 - Math.hypot(u, v * 0.8)) * 0.036;
+            dot(s * half, -0.11 + v * 0.38, a + 0.3 + u * 0.6, r);
+          }
+          ctx.fill();
+        }
+      }
+    }
+  };
+
+  // ---- 3. The changeroom: lockers with shirts hanging, benches, spare balls ----
+  const SHIRT: [number, number][] = [[-0.5, -0.36], [-0.2, -0.5], [-0.1, -0.43], [0.1, -0.43], [0.2, -0.5], [0.5, -0.36], [0.4, -0.1], [0.27, -0.17], [0.27, 0.5], [-0.27, 0.5], [-0.27, -0.17], [-0.4, -0.1]];
+  const changeroom = () => {
+    const c = camera.z, z0 = Z.changeroom, z1 = Z.tunnel, half = Math.min(0.95, (0.56 * w) / h), top = -0.5;
+    shell(z0, z1, half, top, 0.05);
+    endWall(z1, half, top, "TO THE PITCH", 0.1);
+    for (let i = 1; i < 6; i++) ground(-half + (2 * half * i) / 6, z0, -half + (2 * half * i) / 6, z1, 1, INK, 0.22);
+    for (let z = z0; z < z1; z += 0.35) ground(-half, z, half, z, 1, INK, 0.22);
+    line([0, top, z0 + 0.4], [0, top, z1 - 0.4], 7, GREEN);
+    for (const s of [-1, 1]) {
+      const x = s * half, bench = s * (half - 0.2);
+      line([x, -0.36, z0], [x, -0.36, z1], 4); // the rail
+      for (let n = Math.floor((z1 - z0 - 0.7) / 0.55); n >= 0; n--) {
+        const z = z0 + 0.35 + n * 0.55;
+        line([x, -0.42, z - 0.27], [x, GROUND, z - 0.27], 2);
+        if (z - 0.2 - c > NEAR * 1.6) {
+          const green = (n + (s > 0 ? 1 : 0)) % 2 === 0;
+          patch(SHIRT.map(([u, v]): V3 => [x, -0.14 + v * 0.4, z + u * 0.44]), green ? GREEN : INK, fog(z - c) * 0.95);
+          // Number on the back, as dots.
+          ctx.fillStyle = green ? INK : PAPER; ctx.beginPath();
+          for (let k = 0; k < 7; k++) dot(x, -0.2 + k * 0.03, z + (n % 3 === 0 ? 0 : k < 4 ? 0.04 - k * 0.01 : -0.02), 0.011);
+          ctx.fill();
+        }
+      }
+      // Bench
+      patch([[x, 0.2, z0], [bench, 0.2, z0], [bench, 0.2, z1], [x, 0.2, z1]], INK, 0.85);
+      patch([[bench, 0.2, z0], [bench, 0.2, z1], [bench, 0.235, z1], [bench, 0.235, z0]], GREEN, 1);
+      for (let z = z0 + 0.6; z < z1; z += 1.1) line([bench, 0.235, z], [bench, GROUND, z], 4);
+    }
+  };
+
   /** The way in: a dark tunnel of halftone dots, with floodlights blazing at its mouth. */
   const tunnel = () => {
-    const c = camera.z, half = tunnelHalf(), top = -0.4, from = START - 1, end = Z.tunnelEnd, light = "#f2f2ee";
+    const c = camera.z, half = tunnelHalf(), top = -0.4, from = Z.tunnel, end = Z.tunnelEnd, light = "#f2f2ee";
     ctx.globalAlpha = 1;
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, w, h);
@@ -172,7 +343,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
     for (let z = from; z < end; z += 1.1) {
       line([-half, top, z], [half, top, z], 2, light); line([-half, top, z], [-half, GROUND, z], 2, light); line([half, top, z], [half, GROUND, z], 2, light);
       ground(-half, z, half, z, 1, light, 0.35);
-      if (z > Z.start + 1) line([0, top, z + 0.25], [0, top, z + 0.8], 7, GREEN); // (not behind the opening title)
+      line([0, top, z + 0.25], [0, top, z + 0.8], 7, GREEN);
     }
     // The mouth: a white opening, and two banks of floodlights whose glare
     // grows until it fills the view.
@@ -184,6 +355,22 @@ export function createWorld(canvas: HTMLCanvasElement) {
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
       lamp(sx(s * (half * 0.45 + i * 0.13), d), sy(top + 0.12 + j * 0.13, d), (h * (0.16 + 0.3 * glare)) / Math.max(0.8, d * 0.6), 0.8);
     }
+  };
+
+  // The rooms in order. Each is seen from the one before through its doorway,
+  // so what lies beyond is drawn first, clipped to the opening.
+  const ROOMS: { draw: () => void; end: number }[] = [
+    { draw: grounds, end: Z.gate }, { draw: concourse, end: Z.changeroom }, { draw: changeroom, end: Z.tunnel }, { draw: tunnel, end: Infinity },
+  ];
+  const look = (i: number) => {
+    const { draw: room, end } = ROOMS[i], d = Math.max(NEAR, end - camera.z);
+    if (d < FAR) {
+      const g = doorHalf();
+      ctx.save(); ctx.beginPath();
+      ctx.rect(sx(-g, d), sy(DOOR_TOP, d), (2 * g * h) / d, ((GROUND - DOOR_TOP) * h) / d);
+      ctx.clip(); look(i + 1); ctx.restore();
+    }
+    room();
   };
 
   const pitch = () => {
@@ -234,7 +421,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
       ctx.fill();
     }
     // Floodlights.
-    for (const z of [4.6, 7.6, 12.6, 17.4, 21]) for (const s of [-1, 1]) {
+    for (const z of [4.6, 7.6, 12.6, 16, 19.4]) for (const s of [-1, 1]) {
       // They come up out of the paper late, so they never stand behind a headline.
       const up = 1 - smooth(2.7, 3.8, z - camera.z);
       if (up <= 0) continue;
@@ -355,8 +542,9 @@ export function createWorld(canvas: HTMLCanvasElement) {
     const bx = (-Math.sin((bz + 5) * 0.62) * 0.52 * (1 - inGoal) + goalHalf() * 0.8 * inGoal) * Math.min(1, w / h);
     const by = GROUND - 0.062 - Math.abs(Math.sin(bz * 1.5)) * 0.3 * bounce;
     if (inside) {
-      tunnel();
+      look(ROOMS.findIndex((r) => c < r.end));
       if (bz < Z.tunnelEnd) ball(bx, by, bz);
+      drawMap(ctx, w, h);
       ctx.globalAlpha = 1;
       return;
     }
