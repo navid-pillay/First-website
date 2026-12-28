@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { camera, EYE, smooth, Z } from "@/components/tour/camera";
 
 // The Power FC hero: the player photo printed as live halftone dots on paper.
 // Black ink for the player (dot size follows the photo's tones), green rim
@@ -42,11 +41,6 @@ const SCROLL_GONE = 0.9;
 const EXTEND = 1.5;
 const FADE = 0.42;
 
-// With `tour`: the camera flies through him. Every dot stands at its own depth,
-// so he comes apart into a cloud that opens up around you; dots thin out as they
-// get very close, so they never black out the view.
-const CLOUD = 0.5; // how deep the cloud is, each way
-
 // Black ink for the player, green for the stadium light streaks and his rim light.
 const COLORS = ["#0d0f0e", "#5ad62a", "#42e202"];
 
@@ -81,7 +75,7 @@ function noise(x: number, y: number) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 
-export default function HalftonePortrait({ className = "", introAt = 0, lateAt = 0, scrollAway = false, tour = false }: { className?: string; introAt?: number; lateAt?: number; scrollAway?: boolean; tour?: boolean }) {
+export default function HalftonePortrait({ className = "", introAt = 0, lateAt = 0, scrollAway = false }: { className?: string; introAt?: number; lateAt?: number; scrollAway?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -142,7 +136,7 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       // borrowing the texture of the photo's last rows, with dots that shrink
       // and drop out until none are left.
       const photoEnd = Math.floor((fit.y + PHOTO.height * fit.s) / sp) - 1;
-      if ((scrollAway || tour) && photoEnd > 8 && photoEnd < rows - 1) {
+      if (scrollAway && photoEnd > 8 && photoEnd < rows - 1) {
         const fadeRows = Math.max(6, Math.round((w < 860 ? 80 : hh * FADE) / sp));
         for (let r = photoEnd + 1; r < rows; r++) {
           const d = (r - photoEnd) / fadeRows;
@@ -157,7 +151,7 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       }
       // Rim light: a green line just inside the outline and a softer halo
       // outside (not along the photo's cropped bottom edge, or below it).
-      const rimRows = scrollAway || tour ? Math.min(rows, photoEnd - 1) : rows;
+      const rimRows = scrollAway ? Math.min(rows, photoEnd - 1) : rows;
       for (let r = 0; r < rimRows; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
@@ -292,13 +286,8 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
     // Scrolling away: how far through (0..1), and each dot's share of size
     // left. Dots shrink gradually, a little unevenly (a fixed random amount
     // per dot), and all are gone at the end.
-    let scrollP = 0, scrollY = -1, cam = 0;
+    let scrollP = 0, scrollY = -1;
     const followScroll = () => {
-      if (tour) {
-        const z = Math.max(0, camera.z), moved = z !== cam;
-        cam = z;
-        return moved;
-      }
       if (!scrollAway) return false;
       const y = Math.max(0, window.scrollY);
       if (y === scrollY) return false;
@@ -319,21 +308,8 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       ctx.fill();
     };
 
-    // The tour: where a dot at depth D has got to on screen, and its size.
-    const fly = { x: 0, y: 0, s: 1 };
-    const flyTo = (x: number, y: number, D: number) => {
-      const d = D - cam;
-      if (d < 0.14) return false;
-      const s = D / d;
-      fly.x = w / 2 + (x - w / 2) * s - camera.heroX / d;
-      fly.y = hh * EYE + (y - hh * EYE) * s;
-      fly.s = s * smooth(0.14, 0.75, d);
-      return fly.x > -40 && fly.y > -40 && fly.x < w + 40 && fly.y < h + 40;
-    };
-
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h);
-      if (cam > Z.player + CLOUD) return;
       const max = sp * 0.5;
       // Ink clusters and light streaks fade in during the opening sequence.
       const late = reduce || !lateAt ? 1 : Math.min(1, Math.max(0, (performance.now() - lateAt) / 700));
@@ -347,8 +323,7 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
         const rb = left(X[i], Y[i]) * clusterR[j] * (0.93 + 0.14 * noise(X[i] * 0.013 + t * 0.35, Y[i] * 0.013 - t * 0.2));
         const radius = dotRadius(rb, g[i], max);
         if (radius <= 0) continue;
-        if (cam === 0) dot(X[i] + ox[i], Y[i] + oy[i], radius, COLORS[0]);
-        else if (flyTo(X[i] + ox[i], Y[i] + oy[i], 2.3)) dot(fly.x, fly.y, radius * fly.s, COLORS[0]);
+        dot(X[i] + ox[i], Y[i] + oy[i], radius, COLORS[0]);
       }
       ctx.globalAlpha = fade;
       // Seconds into forming the player (-1 = not started), and his middle.
@@ -384,8 +359,7 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
           const radius = dotRadius(max * k * left(x, y) * form, grow, max);
           if (radius === 0) continue;
           // Dots keep their own colour as they swell.
-          if (cam === 0) dot(px + ox[i], py + oy[i], radius, COLORS[type]);
-          else if (flyTo(px + ox[i], py + oy[i], Z.player + (hash(c * 0.71, r * 1.9) - 0.5) * 2 * CLOUD) && fly.s > 0.05) dot(fly.x, fly.y, radius * fly.s, COLORS[type]);
+          dot(px + ox[i], py + oy[i], radius, COLORS[type]);
         }
       }
     };
@@ -447,7 +421,7 @@ export default function HalftonePortrait({ className = "", introAt = 0, lateAt =
       ro.disconnect();
       io.disconnect();
     };
-  }, [introAt, lateAt, scrollAway, tour]);
+  }, [introAt, lateAt, scrollAway]);
 
   // Hidden until the photo is ready, then revealed by the opening animation.
   return (

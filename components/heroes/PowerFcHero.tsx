@@ -35,20 +35,10 @@ const FLOATERS: { className: string; viewBox: string; dots: Dot[]; trails: strin
 
 const mono = "font-mono text-[0.68rem] font-semibold uppercase leading-[1.5] tracking-[0.14em]";
 
-/**
- * In the club tour every piece of the hero stands at its own depth (1 is near),
- * so the collage comes apart around you as you travel into it. ClubTour finds
- * the pieces by data-depth and moves them. Elsewhere this adds nothing.
- */
-function Depth({ tour, d, blend = false, children }: { tour: boolean; d: number; blend?: boolean; children: ReactNode }) {
-  if (!tour) return children;
-  return <div data-depth={d} className={cn("pointer-events-none absolute inset-0", blend && "mix-blend-multiply will-change-transform")}>{children}</div>;
-}
-
 /** One line of the headline, with its index number and a hairline rule on its baseline. */
-function Line({ n, rule, text, depth, children }: { n: string; rule: number; text: number; depth?: number; children: ReactNode }) {
+function Line({ n, rule, text, children }: { n: string; rule: number; text: number; children: ReactNode }) {
   return (
-    <span data-depth={depth} className="relative block w-fit">
+    <span className="relative block w-fit">
       <span aria-hidden="true" style={at(text)} className={cn(mono, "intro-in absolute top-[0.2em] -left-[3.2rem] text-[0.68rem] text-ink/60 max-[860px]:hidden")}>{n}</span>
       <span style={at(text)} className="intro-in block">{children}</span>
       <span aria-hidden="true" style={at(rule)} className="intro-x absolute right-[-40vw] bottom-[0.1em] -left-[3.2rem] h-px bg-ink/25 max-[860px]:-left-5" />
@@ -57,7 +47,7 @@ function Line({ n, rule, text, depth, children }: { n: string; rule: number; tex
 }
 
 /** "Scroll to begin tour", with an arrow that drops onto a thin line, squashes a little and springs back up. */
-export function ScrollPrompt({ text = "Scroll to begin tour" }: { text?: string }) {
+export function ScrollPrompt() {
   return (
     <p style={at(LATE_AT + 1.2)} className={cn(mono, "intro-in pointer-events-none absolute bottom-[min(2.8svh,28px)] left-[calc(6%+3.2rem)] z-10 m-0 flex items-end gap-2.5 text-ink max-[860px]:bottom-4 max-[860px]:left-5")}>
       <span aria-hidden="true" className="flex flex-col items-center">
@@ -66,26 +56,22 @@ export function ScrollPrompt({ text = "Scroll to begin tour" }: { text?: string 
         </svg>
         <span className="block h-0.5 w-5 bg-green" />
       </span>
-      <span className="bg-paper pr-1.5 leading-none">{text}</span>
+      <span className="bg-paper pr-1.5 leading-none">Scroll to begin tour</span>
     </p>
   );
 }
 
-// With `tour`, it is the first stop of the club tour (components/tour): it fills
-// the stage, and scrolling travels into it.
 // With `scrollAway`, the player's dots gradually shrink and fade as the page
 // scrolls, and dissolve below the hero instead of stopping at its edge (so
 // the hero clips only sideways).
-export default function PowerFcHero({ fullScreen = false, intro = false, scrollAway = false, tour = false }: { fullScreen?: boolean; intro?: boolean; scrollAway?: boolean; tour?: boolean }) {
+export default function PowerFcHero({ fullScreen = false, intro = false, scrollAway = false }: { fullScreen?: boolean; intro?: boolean; scrollAway?: boolean }) {
   return (
-    <section data-hero className={cn("relative", tour ? "h-full" : "bg-paper", scrollAway ? "overflow-x-clip" : "overflow-hidden", intro && "hero-intro")}>
+    <section data-hero className={cn("relative bg-paper", scrollAway ? "overflow-x-clip" : "overflow-hidden", intro && "hero-intro")}>
       <div className={cn(
           "relative mx-auto h-[min(calc(100svh-76px),1080px)] min-h-[560px] w-full max-w-[1920px] max-[860px]:h-auto max-[860px]:min-h-[min(calc(100svh-110px),780px)]",
           fullScreen && "h-svh",
-          tour && "h-full min-h-0 max-w-none max-[860px]:h-full max-[860px]:min-h-0",
         )}>
         {/* Swiss grid: a ruled top band with captions, and the text column's left rule */}
-        <Depth tour={tour} d={1.7}>
         <span aria-hidden="true" style={at(0.15)} className="intro-x absolute top-[4.5%] right-[3%] left-[6%] h-px bg-ink max-[860px]:hidden" />
         <div aria-hidden="true" style={at(LATE_AT + 0.1)} className={cn(mono, "intro-in absolute top-[4.5%] right-[3%] left-[6%] grid grid-cols-4 gap-6 pt-2 text-ink max-[860px]:hidden")}>
           <span>Power FC<br /><span className="text-ink/55">High Performance Academy</span></span>
@@ -94,40 +80,37 @@ export default function PowerFcHero({ fullScreen = false, intro = false, scrollA
           <span className="text-right">Toronto, ON<br /><span className="text-ink/55">Est. 2005</span></span>
         </div>
         <span aria-hidden="true" style={at(0.3)} className="intro-y absolute top-[4.5%] bottom-0 left-[6%] w-px bg-ink/25 max-[860px]:hidden" />
-        </Depth>
 
         {/* Collage behind the player */}
-        <Depth tour={tour} d={2.9}><HeroArcs className="absolute inset-0 h-full w-full max-[860px]:hidden" /></Depth>
-        <Depth tour={tour} d={2.1}><FloodlightPhoto style={at(LATE_AT)} className="intro-in absolute top-[19%] left-[30%] h-[28.5%] w-[22.4%] max-[860px]:hidden" /></Depth>
+        <HeroArcs className="absolute inset-0 h-full w-full max-[860px]:hidden" />
+        <FloodlightPhoto style={at(LATE_AT)} className="intro-in absolute top-[19%] left-[30%] h-[28.5%] w-[22.4%] max-[860px]:hidden" />
         {/* Blobs running down beside the photo, and a pair over its corner */}
-        <Depth tour={tour} d={1.5} blend><Blobs viewBox="0 0 200 560" dots={COLUMN_DOTS} trails={COLUMN_TRAILS} width={COLUMN_WIDTH} style={at(LATE_AT + 0.5)} className="intro-pop absolute top-[15%] left-[49.5%] h-[58%] w-auto mix-blend-multiply max-[860px]:hidden" /></Depth>
-        <Depth tour={tour} d={1.8} blend><Blobs {...CORNER_PAIR} style={at(LATE_AT + 0.6)} className="intro-pop absolute top-[26.5%] left-[26%] w-[13%] mix-blend-multiply max-[860px]:hidden" /></Depth>
+        <Blobs viewBox="0 0 200 560" dots={COLUMN_DOTS} trails={COLUMN_TRAILS} width={COLUMN_WIDTH} style={at(LATE_AT + 0.5)} className="intro-pop absolute top-[15%] left-[49.5%] h-[58%] w-auto mix-blend-multiply max-[860px]:hidden" />
+        <Blobs {...CORNER_PAIR} style={at(LATE_AT + 0.6)} className="intro-pop absolute top-[26.5%] left-[26%] w-[13%] mix-blend-multiply max-[860px]:hidden" />
         {FLOATERS.map(({ className, travels, ...blob }, i) => !(travels && scrollAway) && (
-          <Depth key={className} tour={tour} d={1.2 + i * 0.15} blend><Blobs {...blob} style={at(LATE_AT + 0.65 + i * 0.1)} className={cn("intro-pop absolute mix-blend-multiply max-[860px]:hidden", className)} /></Depth>
+          <Blobs key={className} {...blob} style={at(LATE_AT + 0.65 + i * 0.1)} className={cn("intro-pop absolute mix-blend-multiply max-[860px]:hidden", className)} />
         ))}
-        {/* Phones: one blob beside the slogan */}
-        {tour && <Depth tour d={1.25} blend><Blobs {...TRAVELLER} style={at(LATE_AT + 0.65)} className="intro-pop absolute right-[1%] w-[32%] top-[min(100vw,calc(100svh-300px))] min-[860px]:hidden" /></Depth>}
-        <Depth tour={tour} d={2}><span aria-hidden="true" style={at(LATE_AT + 0.2)} className="intro-in absolute right-[0.8%] bottom-0 h-[25%] w-[10%] bg-[#9fa29f] max-[860px]:hidden" /></Depth>
-        <Depth tour={tour} d={1.1}><Sparkle style={at(LATE_AT + 0.4)} className="intro-pop absolute top-[34%] left-[8%] w-[3.4%] min-w-6 text-ink" /></Depth>
-        <Depth tour={tour} d={1.4}><Crosshair className="absolute top-[48%] right-[4%] w-[6%] min-w-12 text-ink/70 max-[860px]:hidden" /></Depth>
+        <span aria-hidden="true" style={at(LATE_AT + 0.2)} className="intro-in absolute right-[0.8%] bottom-0 h-[25%] w-[10%] bg-[#9fa29f] max-[860px]:hidden" />
+        <Sparkle style={at(LATE_AT + 0.4)} className="intro-pop absolute top-[34%] left-[8%] w-[3.4%] min-w-6 text-ink" />
+        <Crosshair className="absolute top-[48%] right-[4%] w-[6%] min-w-12 text-ink/70 max-[860px]:hidden" />
 
-        <HalftonePortrait introAt={intro ? PLAYER_AT * 1000 : 0} lateAt={intro ? LATE_AT * 1000 : 0} scrollAway={scrollAway} tour={tour} />
+        <HalftonePortrait introAt={intro ? PLAYER_AT * 1000 : 0} lateAt={intro ? LATE_AT * 1000 : 0} scrollAway={scrollAway} />
 
-        <div className={cn("pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[min(9%,15svh)] max-[860px]:px-5 max-[860px]:pt-[98vw] max-sm:pt-[min(106vw,560px)] max-[860px]:pb-12", (scrollAway || tour) && "max-[860px]:pb-[4.75rem] max-sm:pt-[clamp(232px,calc(100svh-335px),min(106vw,560px))]", tour && "max-[860px]:h-auto")}>
+        <div className={cn("pointer-events-none relative z-10 flex h-full flex-col justify-end px-[6%] pb-[min(9%,15svh)] max-[860px]:px-5 max-[860px]:pt-[98vw] max-sm:pt-[min(106vw,560px)] max-[860px]:pb-12", scrollAway && "max-[860px]:pb-[4.75rem] max-sm:pt-[clamp(232px,calc(100svh-335px),min(106vw,560px))]")}>
           <h1 className={cn(!intro && "rise-in", "relative m-0 w-fit pl-[3.2rem] text-[min(6.9vw,11.7svh,8.3rem)] uppercase leading-[0.98] tracking-[-0.01em] max-[860px]:pl-0 max-[860px]:text-[clamp(3rem,10vw,5.4rem)]")}>
             <span className="sr-only">Power FC Academy: </span>
-            <Line n="01" rule={0.5} text={LATE_AT + 0.1} depth={tour ? 1.6 : undefined}>
+            <Line n="01" rule={0.5} text={LATE_AT + 0.1}>
               <span className="block text-transparent [-webkit-text-stroke:2px_var(--color-ink)]">Learn.</span>
             </Line>
-            <Line n="02" rule={0.62} text={LATE_AT + 0.22} depth={tour ? 1.35 : undefined}>
+            <Line n="02" rule={0.62} text={LATE_AT + 0.22}>
               <span className="block origin-left -skew-x-[10deg]">Develop.</span>
             </Line>
-            <Line n="03" rule={0.74} text={LATE_AT + 0.34} depth={tour ? 1.15 : undefined}>
+            <Line n="03" rule={0.74} text={LATE_AT + 0.34}>
               <span className="block origin-left -skew-x-[10deg]">Grow.</span>
             </Line>
           </h1>
         </div>
-        {(scrollAway || tour) && <Depth tour={tour} d={1}><ScrollPrompt text={tour ? "Keep scrolling" : undefined} /></Depth>}
+        {scrollAway && <ScrollPrompt />}
       </div>
     </section>
   );

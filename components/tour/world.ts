@@ -65,69 +65,10 @@ function sampleKids(photo: HTMLImageElement): Dots | null {
   return { x: Float32Array.from(x), y: Float32Array.from(y), k: Float32Array.from(k), green: Uint8Array.from(green), n: x.length };
 }
 
-// ---- Shapes made of dots, which you fly through on the way ----
-/** Reads a small drawing, one pixel per dot: dark = big ink dot, green stays green. */
-function sampleShape(cols: number, ratio: number, paint: (o: CanvasRenderingContext2D, w: number, h: number) => void): Dots | null {
-  const rows = Math.round(cols * ratio), off = document.createElement("canvas");
-  off.width = cols; off.height = rows;
-  const o = off.getContext("2d", { willReadFrequently: true });
-  if (!o) return null;
-  paint(o, cols, rows);
-  const px = o.getImageData(0, 0, cols, rows).data;
-  const x: number[] = [], y: number[] = [], k: number[] = [], green: number[] = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const p = (r * cols + c) * 4;
-    if (px[p + 3] < 128) continue;
-    const g = px[p + 1] - px[p] > 60 ? 1 : 0;
-    x.push((c + 0.5) / cols - 0.5); y.push((r + 0.5) / cols - ratio / 2); green.push(g);
-    k.push(g ? 0.88 : clamp01(1 - px[p] / 255));
-  }
-  return { x: Float32Array.from(x), y: Float32Array.from(y), k: Float32Array.from(k), green: Uint8Array.from(green), n: x.length };
-}
-
 const SHIRT: [number, number][] = [[-0.5, -0.36], [-0.2, -0.5], [-0.1, -0.43], [0.1, -0.43], [0.2, -0.5], [0.5, -0.36], [0.4, -0.1], [0.27, -0.17], [0.27, 0.5], [-0.27, 0.5], [-0.27, -0.17], [-0.4, -0.1]];
 
 /** The numbers on the hanging shirts, along the changeroom. */
 const SQUAD = [10, 7, 9, 11, 4, 8, 23, 5, 14, 3, 17, 6, 21, 2, 19, 1, 16, 12, 22, 13, 18, 15, 20, 24, 25, 26, 27, 28];
-
-const dotFootball = () => sampleShape(92, 1, (o, w) => {
-  const R = w / 2 - 1, turn = ([a, b, c]: V3): V3 => { const y = b * 0.86 - c * 0.51, z = b * 0.51 + c * 0.86; return [a * 0.94 + z * 0.34, y, z * 0.94 - a * 0.34]; };
-  const shade = o.createRadialGradient(w * 0.38, w * 0.34, R * 0.1, w / 2, w / 2, R);
-  shade.addColorStop(0, "#eee"); shade.addColorStop(0.6, "#c4c4c4"); shade.addColorStop(1, "#777");
-  o.fillStyle = shade; o.beginPath(); o.arc(w / 2, w / 2, R, 0, Math.PI * 2); o.fill();
-  o.save(); o.clip(); o.fillStyle = o.strokeStyle = "#0a0a0a"; o.lineWidth = 1.3;
-  for (const [a, b] of SEAMS) {
-    const p = turn(a), q = turn(b);
-    if (p[2] + q[2] > 0) continue;
-    o.beginPath(); o.moveTo(w / 2 + p[0] * R, w / 2 + p[1] * R); o.lineTo(w / 2 + q[0] * R, w / 2 + q[1] * R); o.stroke();
-  }
-  for (const patch of PATCHES) {
-    const pts = patch.map(turn);
-    if (pts.reduce((s, p) => s + p[2], 0) > 0.6) continue;
-    o.beginPath(); pts.forEach((p) => o.lineTo(w / 2 + p[0] * R, w / 2 + p[1] * R)); o.fill();
-  }
-  o.restore();
-  o.strokeStyle = "#42e202"; o.lineWidth = 2; o.beginPath(); o.arc(w / 2, w / 2, R, 0, Math.PI * 2); o.stroke();
-});
-const SHIRT_DOTS = 108;
-const dotShirt = (font: string) => sampleShape(SHIRT_DOTS, 1.04, (o, w, h) => {
-  o.beginPath(); SHIRT.forEach(([x, y]) => o.lineTo(w / 2 + x * (w - 4), h / 2 + y * (h - 4))); o.closePath();
-  o.fillStyle = "#42e202"; o.fill(); o.strokeStyle = "#0a0a0a"; o.lineWidth = 2; o.stroke();
-  // PUMA's cat, and the year the club began.
-  o.fillStyle = "#0a0a0a"; o.beginPath();
-  for (const p of PUMA) { for (let i = 0; i < p.length; i += 2) o.lineTo(w / 2 + p[i] * w * 0.3, h * 0.27 + p[i + 1] * w * 0.3); o.closePath(); }
-  o.fill();
-  o.fillStyle = "#0a0a0a"; o.font = `${w * 0.3}px ${font}, sans-serif`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("96", w / 2, h * 0.6);
-});
-const dotCrest = (img: HTMLImageElement) => sampleShape(84, 800 / 628, (o, w, h) => { o.imageSmoothingQuality = "high"; o.drawImage(img, 0, 0, w, h); });
-/** The crest as the page already draws it, as a picture. */
-function crestImage(from: HTMLElement | null) {
-  const svg = from?.querySelector('svg[viewBox="0 0 628 800"]')?.cloneNode(true) as SVGElement | undefined, img = new Image();
-  if (!svg) return img;
-  svg.setAttribute("width", "628"); svg.setAttribute("height", "800");
-  img.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-  return img;
-}
 
 // ---- Green blobs, drawn once by the browser with the hero's gooey filter ----
 const BLOB_SHAPES = [
@@ -135,8 +76,8 @@ const BLOB_SHAPES = [
   { w: 200, h: 220, dots: [[110, 50, 36], [80, 110, 24], [118, 160, 30], [150, 200, 12], [40, 60, 11]], trail: "110,50 80,110 118,160", width: 26 },
 ];
 const BLOBS: [shape: number, x: number, y: number, z: number, width: number][] = [
-  [1, -0.5, -0.12, 4.6, 0.16], [0, 0.62, -0.3, 5.4, 0.26], [0, -0.7, -0.34, 9.6, 0.26], [1, 0.62, -0.16, 10, 0.18],
-  [0, 0.55, -0.36, 14.4, 0.24], [1, -0.66, -0.3, 17.6, 0.18], [0, 0.6, -0.34, 19, 0.24],
+  [1, -0.5, -0.12, 1.2, 0.16], [0, 0.62, -0.3, 2.0, 0.26], [0, -0.7, -0.34, 6.2, 0.26], [1, 0.62, -0.16, 6.6, 0.18],
+  [0, 0.55, -0.36, 11.0, 0.24], [1, -0.66, -0.3, 14.2, 0.18], [0, 0.6, -0.34, 15.6, 0.24],
 ];
 function blobImage(b: (typeof BLOB_SHAPES)[number]) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${b.w * 3}" height="${b.h * 3}" viewBox="0 0 ${b.w} ${b.h}"><filter id="g" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="0 0 0 0 0.259 0 0 0 0 0.886 0 0 0 0 0.008 0 0 0 24 -11"/></filter><g filter="url(#g)" stroke="#000" stroke-width="${b.width}" stroke-linecap="round" stroke-linejoin="round"><polyline points="${b.trail}" fill="none"/>${b.dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="none"/>`).join("")}</g></svg>`;
@@ -156,8 +97,6 @@ export function createWorld(canvas: HTMLCanvasElement) {
   photo.onload = () => { kids = sampleKids(photo); };
   photo.src = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${KIDS.src}`;
   const blobs = BLOB_SHAPES.map(blobImage);
-  const crest = crestImage(canvas.parentElement);
-  let football: Dots | null = null, shirt: Dots | null = null, badge: Dots | null = null;
   let bounce = 0, spin = 0, lastZ = 0;
 
   const resize = () => {
@@ -503,7 +442,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
       ctx.fill();
     }
     // Floodlights.
-    for (const z of [4.6, 7.6, 12.6, 16, 19.4]) for (const s of [-1, 1]) {
+    for (const z of [1.2, 4.2, 9.2, 12.6, 16]) for (const s of [-1, 1]) {
       // They come up out of the paper late, so they never stand behind a headline.
       const up = 1 - smooth(2.7, 3.8, z - camera.z);
       if (up <= 0) continue;
@@ -520,25 +459,24 @@ export function createWorld(canvas: HTMLCanvasElement) {
   };
 
   /**
-   * A picture made of dots, each standing at its own depth. It only lines up
-   * when you stand `D` in front of z: on the way there the dots gather into the
-   * picture, and as you go on it comes apart into a cloud that opens up around
-   * you (like the player on the hero). x, y and width are its place at D, in px
-   * from the vanishing point. `backed` puts paper behind the ink.
+   * A picture made of dots, each standing at its own depth. It lines up when
+   * you stand `D` in front of z; as you go on it comes apart into a cloud that
+   * opens up around you. x, y and width are its place at D, in px from the
+   * vanishing point.
    */
-  const cloud = (dots: Dots | null, z: number, D: number, x: number, y: number, width: number, spread: number, cols: number, show: number, backed = false) => {
+  const cloud = (dots: Dots | null, z: number, D: number, x: number, y: number, width: number, spread: number, cols: number, show: number) => {
     const walked = camera.z - (z - D);
     if (!dots || show <= 0 || D + spread - walked < 0.14) return;
     const cell = (width / cols) * 0.56;
-    for (let kind = backed ? -1 : 0; kind < 2; kind++) {
-      ctx.globalAlpha = show; ctx.fillStyle = kind < 0 ? PAPER : kind ? GREEN : INK;
+    for (let kind = 0; kind < 2; kind++) {
+      ctx.globalAlpha = show; ctx.fillStyle = kind ? GREEN : INK;
       ctx.beginPath();
       for (let i = 0; i < dots.n; i++) {
-        if (kind >= 0 && dots.green[i] !== kind) continue;
+        if (dots.green[i] !== kind) continue;
         const from = D + (hash(i, 3) - 0.5) * 2 * spread, d = from - walked;
         if (d < 0.14) continue;
         const s = from / d, px = w / 2 + (x + dots.x[i] * width) * s - (camera.x / D) * s, py = h * EYE + (y + dots.y[i] * width) * s;
-        const r = cell * (kind < 0 ? 1.15 : dots.k[i]) * s * smooth(0.14, 0.75, d);
+        const r = cell * dots.k[i] * s * smooth(0.14, 0.75, d);
         if (r < 0.2 || px < -r || px > w + r || py < -r || py > h + r) continue;
         if (r < 0.9) ctx.rect(px - r * 0.9, py - r * 0.9, r * 1.8, r * 1.8);
         else { ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, Math.PI * 2); }
@@ -547,20 +485,6 @@ export function createWorld(canvas: HTMLCanvasElement) {
     }
     ctx.globalAlpha = 1;
   };
-  /** The ones on the way in: a football at the gate, a shirt at the changeroom, the crest at the tunnel. */
-  const gatherings = () => {
-    const show = (z: number) => 1 - smooth(1.5, 2.1, z - camera.z);
-    const size = Math.min(0.66 * h, 0.84 * w);
-    // The room pales while a picture stands in front of it, then comes back through the dots.
-    for (const z of [Z.football, Z.shirt, Z.crest]) {
-      const d = z - camera.z, pale = 0.9 * smooth(1.9, 1.35, d) * smooth(0.5, 1, d);
-      if (pale > 0) { ctx.globalAlpha = pale; ctx.fillStyle = "#e3e3df"; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
-    }
-    if (show(Z.football) > 0) cloud((football ??= dotFootball()), Z.football, 1.1, 0, -0.03 * h, size, 0.5, 92, show(Z.football), true);
-    if (show(Z.shirt) > 0) cloud((shirt ??= dotShirt(font)), Z.shirt, 1.1, 0, 0, size, 0.5, SHIRT_DOTS, show(Z.shirt));
-    if (show(Z.crest) > 0 && crest.complete && crest.naturalWidth) cloud((badge ??= dotCrest(crest)), Z.crest, 1.1, 0, 0, size * 0.82, 0.5, 84, show(Z.crest), true);
-  };
-
   const players = () => {
     const d0 = Z.soccer + 0.12 - camera.z;
     if (!kids || d0 < -0.5 || d0 > 5) return;
@@ -638,27 +562,25 @@ export function createWorld(canvas: HTMLCanvasElement) {
   const draw = () => {
     ctx.clearRect(0, 0, w, h);
     const c = camera.z;
-    const inside = c < -0.9; // still in the tunnel (then the hero has the stage)
-    canvas.style.opacity = inside ? "1" : smooth(0.35, 1.7, c).toFixed(3);
-    if (!inside && c < 0.35) return;
+    const inside = c < Z.tunnelEnd - 0.1; // the lights hide the change
     // The ball runs ahead, bouncing while you move and settling when you stop.
     const lead = 1.9 - 0.45 * smooth(Z.goal - 3, Z.goal - 1, c);
     const bz = c + lead;
     spin -= (c - lastZ) * 5; lastZ = c;
     bounce += (Math.min(1, camera.speed / 2.2) - bounce) * 0.06;
     const inGoal = smooth(Z.goal - 4, Z.goal - 1.2, c);
-    const bx = (-Math.sin((bz + 5) * 0.62) * 0.52 * (1 - inGoal) + goalHalf() * 0.8 * inGoal) * Math.min(1, w / h);
+    // On the pitch its weave is timed to pass beside the players, not in front of them.
+    const bx = (-Math.sin((bz + (inside ? 5 : 8.4)) * 0.62) * 0.52 * (1 - inGoal) + goalHalf() * 0.8 * inGoal) * Math.min(1, w / h);
     const by = GROUND - 0.062 - Math.abs(Math.sin(bz * 1.5)) * 0.3 * bounce;
     if (inside) {
       look(ROOMS.findIndex((r) => c < r.end));
-      if (bz < Z.tunnelEnd) ball(bx, by, bz);
-      gatherings();
+      ball(bx, by, bz);
       drawMap(ctx, w, h);
       ctx.globalAlpha = 1;
       return;
     }
     // On phones the players fill the width, so the ball stays out of sight behind them.
-    const showBall = c > 1.1 && !(w < 860 && bz > Z.soccer && c < Z.soccer - 0.4);
+    const showBall = !(w < 860 && bz > Z.soccer && c < Z.soccer - 0.4);
 
     pitch();
     goal(bx, by, bz);

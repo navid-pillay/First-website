@@ -20,9 +20,8 @@ import { createWorld } from "./world";
 // scroll; the window stays put and you travel forward into it. It opens outside
 // the stadium and goes through the gates, the concourse, the changeroom and the
 // players' tunnel, while the club's information leaps out in pieces (bursts.tsx).
-// The tunnel's lights blind you and clear on the hero; then it goes
-// through the halftone player and out onto the pitch, past the two programs, and
-// ends in the goal with the contact details. The drawn world is one canvas (world.ts); the words are
+// The tunnel's lights blind you and clear on the pitch, which leads past the two
+// programs and ends in the goal with the contact details. The drawn world is one canvas (world.ts); the words are
 // ordinary page elements scaled as if they stood in it, so they stay sharp,
 // clickable and readable by screen readers. The path is in camera.ts.
 //
@@ -35,7 +34,7 @@ const title = "m-0 origin-left -skew-x-[10deg] font-display text-[clamp(2.1rem,m
 // Where the navigation bar's links land.
 const LANDINGS = [["about", Z.club], ["locations", Z.map + 0.03], ["contact", Z.contact]] as const;
 // The places along the way, by where each one begins.
-const PLACES: [from: number, name: string][] = [[-Infinity, "The grounds"], [Z.map - 2, "Toronto"], [Z.map - 0.4, "The grounds"], [Z.gate, "The concourse"], [Z.changeroom, "The changeroom"], [Z.tunnel, "The tunnel"], [0, "The pitch"], [Z.goal - 4, "The goal"]];
+const PLACES: [from: number, name: string][] = [[-Infinity, "The grounds"], [Z.map - 2, "Toronto"], [Z.map - 0.4, "The grounds"], [Z.gate, "The concourse"], [Z.changeroom, "The changeroom"], [Z.tunnel, "The tunnel"], [Z.tunnelEnd, "The pitch"], [Z.goal - 4, "The goal"]];
 
 // A burst's pieces: when they leap out (how far before the stop, and the gap
 // between one and the next), and their springs, loose enough to overshoot
@@ -65,11 +64,7 @@ function Tour() {
     const section = sectionRef.current, stage = stageRef.current, canvas = canvasRef.current;
     if (!section || !stage || !canvas) return;
     const world = createWorld(canvas);
-    const hero = stage.querySelector<HTMLElement>("[data-hero]")!;
     const stands = Array.from(stage.querySelectorAll<HTMLElement>("[data-stand]")).map((el) => ({ el, z: Number(el.dataset.stand), far: Number(el.dataset.far) }));
-    // The hero's pieces, each at its own depth, and where each one's scaling
-    // centre sits from the vanishing point.
-    const pieces = Array.from(hero.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({ el, depth: Number(el.dataset.depth), x: 0, y: 0 }));
     const bits = Array.from(stage.querySelectorAll<HTMLElement>("[data-bit]")).map((el) => {
       const pair = (v = "") => v.split(",").map((n) => Number(n) / 100);
       const { bit, order, deep, tilt, at, phone } = el.dataset;
@@ -80,15 +75,10 @@ function Tour() {
     // The cursor leans the view a little once the tour is under way.
     let lean = 0, leanTo = 0;
     camera.z = START;
-    camera.x = camera.heroX = camera.speed = 0;
+    camera.x = camera.speed = 0;
 
     const measure = () => {
       w = stage.clientWidth; h = stage.clientHeight;
-      for (const p of pieces) {
-        let x = p.el.offsetWidth / 2, y = p.el.offsetHeight / 2;
-        for (let e: HTMLElement | null = p.el; e && e !== stage; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
-        p.x = x - w / 2; p.y = y - h * EYE;
-      }
       for (const b of bits) {
         b.w = b.el.offsetWidth; b.h = b.el.offsetHeight;
         const [x, y] = w < 860 ? b.phone : b.at;
@@ -108,19 +98,9 @@ function Tour() {
     };
 
     const place = () => {
-      // Blinding light at the tunnel's mouth, clearing on the hero.
-      if (lightRef.current) lightRef.current.style.opacity = (smooth(-3.6, -1.9, camera.z) * (1 - smooth(-1.1, -0.04, camera.z))).toFixed(3);
+      // Blinding light at the tunnel's mouth, clearing on the pitch.
+      if (lightRef.current) lightRef.current.style.opacity = (smooth(-3.6, -1.9, camera.z) * (1 - smooth(-1.2, 0.3, camera.z))).toFixed(3);
       document.documentElement.toggleAttribute("data-tunnel", (camera.z > Z.tunnel && camera.z < -2.4) || night() > 0.3);
-      hero.style.visibility = camera.z > 3.2 || camera.z < -1.5 ? "hidden" : "";
-      const c = Math.max(0, camera.z);
-      if (c <= 3.4) for (const p of pieces) {
-        const d = p.depth - c;
-        if (d < 0.1) { p.el.style.opacity = "0"; continue; }
-        const s = p.depth / d;
-        p.el.style.scale = c === 0 ? "" : s.toFixed(4);
-        p.el.style.translate = c === 0 ? "" : `${(p.x * (s - 1) - camera.heroX / d).toFixed(1)}px ${(p.y * (s - 1)).toFixed(1)}px`;
-        p.el.style.opacity = c === 0 ? "" : smooth(0.12, 0.45, d / p.depth).toFixed(3);
-      }
       for (const { el, z, far } of stands) {
         const d = z - camera.z;
         const show = d < 0.3 || d > far ? 0 : smooth(0.35, 0.72, d) * (1 - smooth(far * 0.65, far, d));
@@ -171,14 +151,11 @@ function Tour() {
       camera.z += (z - camera.z) * (1 - Math.exp(-dt * 9));
       if (Math.abs(z - camera.z) < 0.0005) camera.z = z;
       const c = camera.z;
-      // Steer into the player (he stands right of the middle on wide screens),
-      // then sway gently from stop to stop.
-      const steer = w >= 860 ? 0.43 * w * smooth(0, 1.9, c) * (1 - smooth(2.6, 4.2, c)) : 0;
-      const x = sway * 0.1 * w + lean * 0.03 * w * (smooth(1, 3, c) + 1 - smooth(-4, -2, c));
+      // Sway gently from stop to stop, and lean with the cursor.
+      const x = sway * 0.1 * w + lean * 0.03 * w;
       const busy = burst(dt);
       const moved = busy || night() > 0 || Math.abs(c - before) > 1e-5 || Math.abs(x - camera.x) > 0.02;
       camera.x = x;
-      camera.heroX = c > 0 ? x + steer : 0;
       camera.speed += (Math.abs(c - before) / dt - camera.speed) * 0.12;
       if (barRef.current) barRef.current.style.transform = `scaleX(${(at / LENGTH).toFixed(4)})`;
       // Nothing to redraw once everything has come to rest (the ball needs a second to settle).
@@ -189,7 +166,7 @@ function Tour() {
       let i = PLACES.length - 1;
       while (c < PLACES[i][0]) i--;
       if (labelRef.current && i !== label) { label = i; labelRef.current.textContent = PLACES[i][1]; }
-      labelRef.current?.parentElement?.toggleAttribute("data-on", c > 1.6 || (c < -2.6 && c > START + 0.6));
+      labelRef.current?.parentElement?.toggleAttribute("data-on", c > START + 0.6);
     };
 
     const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") leanTo = (e.clientX / window.innerWidth) * 2 - 1; };
@@ -217,7 +194,7 @@ function Tour() {
       window.removeEventListener("pointermove", onMove);
       stage.removeEventListener("focusin", onFocus);
       document.documentElement.removeAttribute("data-tunnel");
-      camera.z = camera.x = camera.heroX = 0;
+      camera.z = camera.x = 0;
     };
   }, []);
 
@@ -229,16 +206,15 @@ function Tour() {
       ))}
 
       <div ref={stageRef} className="tour-stage sticky overflow-hidden bg-paper">
-        <canvas ref={canvasRef} aria-hidden="true" style={{ opacity: 0 }} className="absolute inset-0 h-full w-full" />
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
 
-        <div className="pointer-events-none absolute inset-0 z-[500]"><PowerFcHero tour /></div>
         <div ref={lightRef} aria-hidden="true" style={{ opacity: 0 }} className="pointer-events-none absolute inset-0 z-[550] bg-white" />
 
         {/* The way in */}
         <Stand z={Z.start}>
           <div className="absolute top-[13%] left-1/2 w-max -translate-x-1/2 text-center">
             <p className={`m-0 ${mono} text-ink/70`}>Power Soccer &amp; Power FC</p>
-            <p className={`${title} mt-3 origin-center`}>Welcome in.</p>
+            <h1 className={`${title} mt-3 origin-center`}>Welcome in.</h1>
           </div>
           <ScrollPrompt />
         </Stand>
