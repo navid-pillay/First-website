@@ -441,3 +441,5 @@ html:not(.js) .reveal {
 /* No paper-coloured fade under the bar while the tour is in the dark tunnel */
 .nav-fade { transition: opacity 0.4s; }
 html[data-tunnel] .nav-fade { opacity: 0; }
+/* Things on the tour can only be clicked while they can be seen */
+[data-stand]:not([data-live]) a { pointer-events: none !important; }

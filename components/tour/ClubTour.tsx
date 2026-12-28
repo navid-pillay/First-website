@@ -180,7 +180,7 @@ function Tour() {
       <div ref={stageRef} className="tour-stage sticky overflow-hidden bg-paper">
         <canvas ref={canvasRef} aria-hidden="true" style={{ opacity: 0 }} className="absolute inset-0 h-full w-full" />
 
-        <div className="absolute inset-0 z-[500]"><PowerFcHero tour /></div>
+        <div className="pointer-events-none absolute inset-0 z-[500]"><PowerFcHero tour /></div>
         <div ref={lightRef} aria-hidden="true" style={{ opacity: 0 }} className="pointer-events-none absolute inset-0 z-[550] bg-white" />
 
         {/* The way in */}
