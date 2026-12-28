@@ -1,6 +1,6 @@
-:HL["/First-website/_next/static/chunks/0gw68qcupt4z5.css","style"]
+:HL["/First-website/_next/static/chunks/2r1cd6jzwuj3n.css","style"]
 :HL["/First-website/_next/static/media/audiowide_latin_400-s.p.0o_bu-5778xpa.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"power-soccer","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"draft","h":96,"c":"$Q2"}]]
-0:{"b":"a-8TlQ3Nk2McpPIRmgicm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"6fLCA38nAO16suCPuUB6Z","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
